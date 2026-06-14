@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | AI Receptionist</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="../axon-theme.css" rel="stylesheet"/>
+<style>
+.ticket-item{
+  padding:14px 16px;border:1px solid var(--rule);margin-bottom:8px;
+  transition:border-color 0.2s;cursor:pointer;
+}
+.ticket-item:hover{border-color:var(--accent);}
+.channel-item{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--rule);}
+.channel-item:last-child{border-bottom:none;}
+.channel-icon{width:32px;height:32px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;background:rgba(27,58,107,0.08);}
+.modal-overlay{position:fixed;inset:0;background:rgba(13,12,10,0.4);z-index:1000;display:flex;align-items:center;justify-content:center;}
+.modal{background:var(--bg);border:1px solid var(--rule);padding:28px;width:480px;max-width:90vw;}
+</style>
+</head>
+<body>
+
+<div class="ax-shell">
+  <aside class="ax-sidebar">
+    <div class="ax-sidebar-logo">AXON</div>
+    <div class="ax-sidebar-section">Overview</div>
+    <a class="ax-nav-item" href="../command_center/code.html"><span class="ax-nav-icon">◈</span>Command Center</a>
+    <a class="ax-nav-item" href="../orchestration_view/code.html"><span class="ax-nav-icon">◌</span>Orchestration</a>
+    <a class="ax-nav-item" href="../system_logs/code.html"><span class="ax-nav-icon">▸</span>System Logs</a>
+    <div class="ax-sidebar-section" style="margin-top:20px;">Agents</div>
+    <a class="ax-nav-item" href="../agent_chat/code.html"><span class="ax-nav-icon">◎</span>Agent Chat</a>
+    <a class="ax-nav-item" href="../knowledge_base/code.html"><span class="ax-nav-icon">◉</span>Knowledge Base</a>
+    <a class="ax-nav-item" href="../voice_copilot/code.html"><span class="ax-nav-icon">◈</span>Voice Copilot</a>
+    <a class="ax-nav-item" href="../workflow_engine/code.html"><span class="ax-nav-icon">◆</span>Workflow Engine</a>
+    <a class="ax-nav-item" href="../executive_assistant/code.html"><span class="ax-nav-icon">◇</span>Exec Assistant</a>
+    <a class="ax-nav-item active" href="../ai_receptionist/code.html"><span class="ax-nav-icon">○</span>AI Receptionist</a>
+    <a class="ax-nav-item" href="../productivity_suite/code.html"><span class="ax-nav-icon">▷</span>Productivity</a>
+    <div class="ax-sidebar-footer">
+      <span class="ax-pulse" style="background:var(--green);"></span>
+      ALL SYSTEMS OPERATIONAL
+    </div>
+  </aside>
+
+  <main class="ax-main">
+    <div class="ax-header">
+      <div>
+        <div class="ax-header-title">AI Receptionist</div>
+        <div class="ax-header-sub">Omni-channel front-desk intelligence</div>
+      </div>
+      <a href="../axon_ai_real_time_global_intelligence/code.html" class="ax-btn ax-btn-ghost">← HOME</a>
+    </div>
+
+    <div class="ax-content">
+      <div class="ax-grid-4" style="margin-bottom:20px;">
+        <div class="ax-metric gold"><div class="ax-metric-label">Open Tickets</div><div class="ax-metric-value">3</div></div>
+        <div class="ax-metric green"><div class="ax-metric-label">Resolved Today</div><div class="ax-metric-value">28</div></div>
+        <div class="ax-metric blue"><div class="ax-metric-label">Avg Response</div><div class="ax-metric-value">&lt; 2min</div></div>
+        <div class="ax-metric violet"><div class="ax-metric-label">CSAT Score</div><div class="ax-metric-value">98%</div></div>
+      </div>
+
+      <div class="ax-grid-2">
+        <div class="ax-card">
+          <div class="ax-card-header"><span class="ax-card-title">Ticket Queue</span><button class="ax-btn ax-btn-ghost" id="new-ticket-btn" style="padding:4px 12px;font-size:9px;">+ NEW</button></div>
+          <div class="ax-card-body" id="ticket-list"></div>
+        </div>
+
+        <div class="ax-card">
+          <div class="ax-card-header"><span class="ax-card-title">Channels Active</span></div>
+          <div class="ax-card-body">
+            <div class="channel-item"><div class="channel-icon">🌐</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Web Chat</div><div style="font-size:10.5px;color:var(--muted);">4 sessions</div></div><span class="ax-badge green">Online</span></div>
+            <div class="channel-item"><div class="channel-icon">📞</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Voice IVR</div><div style="font-size:10.5px;color:var(--muted);">2 calls</div></div><span class="ax-badge green">Online</span></div>
+            <div class="channel-item"><div class="channel-icon">📧</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Email</div><div style="font-size:10.5px;color:var(--muted);">12 queued</div></div><span class="ax-badge green">Online</span></div>
+            <div class="channel-item"><div class="channel-icon">💬</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Slack Bot</div><div style="font-size:10.5px;color:var(--muted);">8 threads</div></div><span class="ax-badge green">Online</span></div>
+            <div class="channel-item"><div class="channel-icon">📱</div><div style="flex:1;"><div style="font-size:13px;font-weight:600;">Mobile App</div><div style="font-size:10.5px;color:var(--muted);">6 active</div></div><span class="ax-badge green">Online</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- New Ticket Modal -->
+<div class="modal-overlay" id="modal" style="display:none;">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;margin-bottom:18px;">
+      <div class="f-display" style="font-style:italic;font-size:20px;">New Ticket</div>
+      <button class="ax-btn ax-btn-ghost" id="modal-close" style="padding:2px 10px;">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <input class="ax-input" id="t-title" placeholder="Ticket title"/>
+      <input class="ax-input" id="t-name" placeholder="Your name"/>
+      <input class="ax-input" id="t-dept" placeholder="Department (e.g. IT, Finance)"/>
+      <textarea class="ax-textarea" id="t-desc" placeholder="Describe the issue..." rows="3"></textarea>
+      <select class="ax-input" id="t-priority"><option value="low">Low Priority</option><option value="medium" selected>Medium Priority</option><option value="high">High Priority</option></select>
+      <button class="ax-btn ax-btn-primary" id="t-submit">SUBMIT TICKET</button>
+      <div id="t-result" style="display:none;font-size:12px;line-height:1.7;background:var(--bg2);border:1px solid var(--rule);padding:12px;"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../axon-api.js"></script>
+<script>
+const PRIORITY_BADGE = {high:'red', medium:'gold', low:'green'};
+const STATUS_BADGE = {open:'gold','in-progress':'blue',resolved:'green',escalated:'red'};
+
+async function loadTickets() {
+  try {
+    const tickets = await AXON.tickets();
+    const box = document.getElementById('ticket-list');
+    box.innerHTML = '';
+    tickets.forEach(t => {
+      box.innerHTML += `<div class="ticket-item">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span class="f-mono" style="font-size:10px;color:var(--muted);">${t.id}</span>
+          <span class="ax-badge ${STATUS_BADGE[t.status]}">${t.status}</span>
+        </div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:2px;">${t.title}</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">From: ${t.from} · ${t.dept}</div>
+        <div style="display:flex;justify-content:space-between;">
+          <span class="ax-badge ${PRIORITY_BADGE[t.priority]}">${t.priority}</span>
+          <span class="f-mono" style="font-size:9px;color:var(--dim);">${t.time}</span>
+        </div>
+      </div>`;
+    });
+  } catch(e) {
+    document.getElementById('ticket-list').innerHTML = '<div class="f-mono" style="font-size:11px;color:var(--red);">⚠️ Backend offline</div>';
+  }
+}
+
+document.getElementById('new-ticket-btn').onclick = () => document.getElementById('modal').style.display = 'flex';
+document.getElementById('modal-close').onclick = () => document.getElementById('modal').style.display = 'none';
+
+document.getElementById('t-submit').onclick = async () => {
+  const data = {
+    title: document.getElementById('t-title').value || 'New Request',
+    from_name: document.getElementById('t-name').value || 'Anonymous',
+    department: document.getElementById('t-dept').value || 'General',
+    description: document.getElementById('t-desc').value,
+    priority: document.getElementById('t-priority').value
+  };
+  const result = document.getElementById('t-result');
+  result.style.display = 'block';
+  result.innerHTML = '<span class="f-mono" style="color:var(--accent);">Triaging with AI...</span>';
+  try {
+    const res = await AXON.createTicket(data);
+    result.innerHTML = `<strong>${res.ticket_id}</strong> created.<br/>
+      Suggested Dept: ${res.triage.suggested_dept}<br/>
+      Severity: ${res.triage.severity}/5<br/>
+      ETA: ${res.triage.estimated_resolution}<br/>
+      <em>${res.triage.auto_response}</em>`;
+    showToast(`Ticket ${res.ticket_id} created`, 'ok');
+    setTimeout(() => { document.getElementById('modal').style.display='none'; loadTickets(); }, 2500);
+  } catch(e) {
+    result.innerHTML = '⚠️ Backend offline — start it with ./start.sh';
+    showToast('Backend offline', 'err');
+  }
+};
+
+loadTickets();
+setInterval(loadTickets, 15000);
+</script>
+<script>document.addEventListener('DOMContentLoaded', function() { injectNav('ai_receptionist'); });</script>
+</body>
+</html>

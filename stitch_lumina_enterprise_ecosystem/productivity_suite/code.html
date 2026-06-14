@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | Productivity Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="../axon-theme.css" rel="stylesheet"/>
+<style>
+.doc-tab{
+  padding:6px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:0.1em;cursor:pointer;border:1px solid var(--rule);
+  transition:all 0.2s;background:var(--bg);text-transform:uppercase;
+}
+.doc-tab.active{background:var(--accent);color:var(--bg);border-color:var(--accent);}
+.doc-output{
+  background:var(--bg);border:1px solid var(--rule);padding:18px;
+  font-size:13px;line-height:1.8;max-height:380px;overflow-y:auto;white-space:pre-wrap;
+}
+.doc-output h3{font-size:14px;margin:14px 0 6px;font-family:'Playfair Display',serif;font-style:italic;}
+.tag-pill{
+  padding:5px 12px;border:1px solid var(--rule);font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--muted);cursor:pointer;transition:all 0.2s;
+}
+.tag-pill:hover{border-color:var(--accent);color:var(--accent);}
+</style>
+</head>
+<body>
+
+<div class="ax-shell">
+  <aside class="ax-sidebar">
+    <div class="ax-sidebar-logo">AXON</div>
+    <div class="ax-sidebar-section">Overview</div>
+    <a class="ax-nav-item" href="../command_center/code.html"><span class="ax-nav-icon">◈</span>Command Center</a>
+    <a class="ax-nav-item" href="../orchestration_view/code.html"><span class="ax-nav-icon">◌</span>Orchestration</a>
+    <a class="ax-nav-item" href="../system_logs/code.html"><span class="ax-nav-icon">▸</span>System Logs</a>
+    <div class="ax-sidebar-section" style="margin-top:20px;">Agents</div>
+    <a class="ax-nav-item" href="../agent_chat/code.html"><span class="ax-nav-icon">◎</span>Agent Chat</a>
+    <a class="ax-nav-item" href="../knowledge_base/code.html"><span class="ax-nav-icon">◉</span>Knowledge Base</a>
+    <a class="ax-nav-item" href="../voice_copilot/code.html"><span class="ax-nav-icon">◈</span>Voice Copilot</a>
+    <a class="ax-nav-item" href="../workflow_engine/code.html"><span class="ax-nav-icon">◆</span>Workflow Engine</a>
+    <a class="ax-nav-item" href="../executive_assistant/code.html"><span class="ax-nav-icon">◇</span>Exec Assistant</a>
+    <a class="ax-nav-item" href="../ai_receptionist/code.html"><span class="ax-nav-icon">○</span>AI Receptionist</a>
+    <a class="ax-nav-item active" href="../productivity_suite/code.html"><span class="ax-nav-icon">▷</span>Productivity</a>
+    <div class="ax-sidebar-footer">
+      <span class="ax-pulse" style="background:var(--green);"></span>
+      ALL SYSTEMS OPERATIONAL
+    </div>
+  </aside>
+
+  <main class="ax-main">
+    <div class="ax-header">
+      <div>
+        <div class="ax-header-title">Productivity Suite</div>
+        <div class="ax-header-sub">Document generation · summarization · search</div>
+      </div>
+      <a href="../axon_ai_real_time_global_intelligence/code.html" class="ax-btn ax-btn-ghost">← HOME</a>
+    </div>
+
+    <div class="ax-content">
+      <div class="ax-grid-2" style="grid-template-columns:1.4fr 1fr;">
+
+        <div class="ax-card">
+          <div class="ax-card-header">
+            <span class="ax-card-title">Document Generator</span>
+            <div style="display:flex;gap:4px;">
+              <div class="doc-tab active" data-type="summary">Summary</div>
+              <div class="doc-tab" data-type="email">Email</div>
+              <div class="doc-tab" data-type="report">Report</div>
+              <div class="doc-tab" data-type="proposal">Proposal</div>
+            </div>
+          </div>
+          <div class="ax-card-body" style="display:flex;flex-direction:column;gap:12px;">
+            <textarea class="ax-textarea" id="doc-input" rows="6" placeholder="Paste meeting notes, raw data, or a brief description...">Quarterly business review meeting. Revenue up 18% to $4.2M. Headcount grew from 200 to 240. Product launch (v2.1) delayed by 3 weeks due to QA issues. Customer satisfaction score 4.2/5, up from 3.9. Engineering team requests 2 additional senior hires for Q1. Marketing budget needs board approval for new campaign.</textarea>
+            <button class="ax-btn ax-btn-primary" id="doc-generate" style="align-self:flex-start;padding:10px 28px;">✨ GENERATE</button>
+            <div id="doc-output-wrap" style="display:none;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="f-mono" style="font-size:9px;letter-spacing:0.15em;color:var(--accent);" id="doc-meta">SUMMARY · 0 WORDS</span>
+                <button class="ax-btn ax-btn-ghost" id="doc-copy" style="padding:3px 12px;font-size:9px;">COPY</button>
+              </div>
+              <div class="doc-output" id="doc-output"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="ax-card">
+            <div class="ax-card-header"><span class="ax-card-title">Usage Stats</span></div>
+            <div class="ax-card-body" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:var(--muted);">Docs Generated</span><span class="f-mono" style="font-weight:700;color:#C45C7A;">2,103</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:var(--muted);">Meetings Summarized</span><span class="f-mono" style="font-weight:700;color:var(--accent);">847</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:var(--muted);">Emails Drafted</span><span class="f-mono" style="font-weight:700;color:var(--violet);">1,284</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:var(--muted);">Tasks Extracted</span><span class="f-mono" style="font-weight:700;color:var(--green);">3,912</span></div>
+            </div>
+          </div>
+
+          <div class="ax-card">
+            <div class="ax-card-header"><span class="ax-card-title">Enterprise Search</span></div>
+            <div class="ax-card-body">
+              <input class="ax-input" placeholder="Search across all enterprise content..." style="margin-bottom:12px;"/>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <span class="tag-pill">Reports</span>
+                <span class="tag-pill">Emails</span>
+                <span class="tag-pill">Meetings</span>
+                <span class="tag-pill">Slack</span>
+                <span class="tag-pill">Drive</span>
+                <span class="tag-pill">Jira</span>
+                <span class="tag-pill">CRM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ax-card">
+            <div class="ax-card-header"><span class="ax-card-title">Recent Documents</span></div>
+            <div class="ax-card-body" style="display:flex;flex-direction:column;gap:0;">
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--rule);font-size:12px;"><span>Q3 Board Report.docx</span><span class="f-mono" style="font-size:9px;color:var(--dim);">2h ago</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--rule);font-size:12px;"><span>Partnership Email</span><span class="f-mono" style="font-size:9px;color:var(--dim);">4h ago</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:12px;"><span>Standup Summary</span><span class="f-mono" style="font-size:9px;color:var(--dim);">1d ago</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../axon-api.js"></script>
+<script>
+let currentType = 'summary';
+document.querySelectorAll('.doc-tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.doc-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    currentType = tab.dataset.type;
+  };
+});
+
+function mdToHtml(text) {
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/^### (.*$)/gim,'<h3>$1</h3>')
+    .replace(/^## (.*$)/gim,'<h3>$1</h3>')
+    .replace(/^# (.*$)/gim,'<h3>$1</h3>')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/^- (.*$)/gim,'• $1')
+    .replace(/\n/g,'<br/>');
+}
+
+document.getElementById('doc-generate').onclick = async () => {
+  const content = document.getElementById('doc-input').value;
+  if (!content.trim()) return;
+  const wrap = document.getElementById('doc-output-wrap');
+  const out = document.getElementById('doc-output');
+  wrap.style.display = 'block';
+  out.innerHTML = '<span class="f-mono" style="color:var(--accent);">Generating ' + currentType + '...</span>';
+
+  try {
+    const res = await AXON.generateDoc(currentType, content);
+    out.innerHTML = mdToHtml(res.content);
+    document.getElementById('doc-meta').textContent = `${currentType.toUpperCase()} · ${res.word_count} WORDS · ${res.latency_ms||0}ms`;
+    showToast('Document generated ✓', 'ok');
+  } catch(e) {
+    out.innerHTML = '⚠️ Backend offline — start it with ./start.sh';
+    showToast('Backend offline', 'err');
+  }
+};
+
+document.getElementById('doc-copy').onclick = () => {
+  navigator.clipboard.writeText(document.getElementById('doc-output').innerText);
+  showToast('Copied to clipboard', 'ok');
+};
+</script>
+<script>document.addEventListener('DOMContentLoaded', function() { injectNav('productivity_suite'); });</script>
+</body>
+</html>

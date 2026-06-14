@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | Knowledge Base</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="../axon-theme.css" rel="stylesheet"/>
+<style>
+.search-hero{
+  background:var(--bg2);border:1px solid var(--rule);padding:32px;margin-bottom:24px;
+  position:relative;overflow:hidden;
+}
+.search-row{display:flex;gap:10px;}
+.kb-result{
+  padding:16px 18px;border:1px solid var(--rule);margin-bottom:10px;
+  transition:border-color 0.2s;cursor:pointer;
+}
+.kb-result:hover{border-color:var(--accent);}
+.kb-answer{
+  padding:18px 20px;border:1px solid var(--accent);border-left:3px solid var(--accent);
+  background:rgba(27,58,107,0.03);margin-bottom:16px;
+}
+.example-chip{
+  display:inline-block;padding:5px 12px;border:1px solid var(--rule);
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);
+  cursor:pointer;transition:all 0.2s;margin:3px;letter-spacing:0.05em;
+}
+.example-chip:hover{border-color:var(--accent);color:var(--accent);}
+</style>
+</head>
+<body>
+
+<div class="ax-shell">
+  <aside class="ax-sidebar">
+    <div class="ax-sidebar-logo">AXON</div>
+    <div class="ax-sidebar-section">Overview</div>
+    <a class="ax-nav-item" href="../command_center/code.html"><span class="ax-nav-icon">◈</span>Command Center</a>
+    <a class="ax-nav-item" href="../orchestration_view/code.html"><span class="ax-nav-icon">◌</span>Orchestration</a>
+    <a class="ax-nav-item" href="../system_logs/code.html"><span class="ax-nav-icon">▸</span>System Logs</a>
+    <div class="ax-sidebar-section" style="margin-top:20px;">Agents</div>
+    <a class="ax-nav-item" href="../agent_chat/code.html"><span class="ax-nav-icon">◎</span>Agent Chat</a>
+    <a class="ax-nav-item active" href="../knowledge_base/code.html"><span class="ax-nav-icon">◉</span>Knowledge Base</a>
+    <a class="ax-nav-item" href="../voice_copilot/code.html"><span class="ax-nav-icon">◈</span>Voice Copilot</a>
+    <a class="ax-nav-item" href="../workflow_engine/code.html"><span class="ax-nav-icon">◆</span>Workflow Engine</a>
+    <a class="ax-nav-item" href="../executive_assistant/code.html"><span class="ax-nav-icon">◇</span>Exec Assistant</a>
+    <a class="ax-nav-item" href="../ai_receptionist/code.html"><span class="ax-nav-icon">○</span>AI Receptionist</a>
+    <a class="ax-nav-item" href="../productivity_suite/code.html"><span class="ax-nav-icon">▷</span>Productivity</a>
+    <div class="ax-sidebar-footer">
+      <span class="ax-pulse" style="background:var(--green);"></span>
+      ALL SYSTEMS OPERATIONAL
+    </div>
+  </aside>
+
+  <main class="ax-main">
+    <div class="ax-header">
+      <div>
+        <div class="ax-header-title">Knowledge Base</div>
+        <div class="ax-header-sub">RAG-powered enterprise search</div>
+      </div>
+      <a href="../axon_ai_real_time_global_intelligence/code.html" class="ax-btn ax-btn-ghost">← HOME</a>
+    </div>
+
+    <div class="ax-content">
+      <div class="ax-grid-2" style="grid-template-columns:2fr 1fr;">
+
+        <div>
+          <div class="search-hero">
+            <div class="f-mono" style="font-size:10px;color:var(--accent);letter-spacing:0.2em;margin-bottom:14px;">SEMANTIC SEARCH</div>
+            <div class="search-row">
+              <input class="ax-input" id="kb-query" placeholder="Ask anything across enterprise knowledge base..." style="font-size:14px;padding:14px 16px;"/>
+              <button class="ax-btn ax-btn-primary" id="kb-search-btn" style="padding:0 28px;">SEARCH</button>
+            </div>
+            <div style="margin-top:14px;">
+              <span class="example-chip" data-q="What were the key findings from the Q3 report?">Q3 key findings</span>
+              <span class="example-chip" data-q="What is our current AI security policy?">Security policy</span>
+              <span class="example-chip" data-q="Summarize the 2026 product roadmap">2026 roadmap</span>
+              <span class="example-chip" data-q="What was the ROI from agent deployment?">Agent ROI</span>
+            </div>
+          </div>
+
+          <div id="kb-results">
+            <div class="f-mono" style="font-size:10px;color:var(--muted);letter-spacing:0.15em;margin-bottom:12px;text-transform:uppercase;">Recent searches will appear here</div>
+            <div class="kb-result">
+              <div style="font-size:13px;font-weight:600;margin-bottom:6px;">📄 Q3 2025 AI Implementation Report</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.6;">Agents reduced task resolution time by 64% across departments. Employee adoption reached 78%, up from 31% in Q2...</div>
+              <div class="f-mono" style="font-size:9px;color:var(--dim);margin-top:8px;">/reports/q3-ai-implementation.pdf</div>
+            </div>
+            <div class="kb-result">
+              <div style="font-size:13px;font-weight:600;margin-bottom:6px;">📋 Enterprise Security Policy v4.2</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.6;">Zero-trust architecture mandates mTLS for all service-to-service communication. PII masking enforced at ingestion...</div>
+              <div class="f-mono" style="font-size:9px;color:var(--dim);margin-top:8px;">/policies/security-v4.2.md</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="ax-card">
+            <div class="ax-card-header"><span class="ax-card-title">Index Stats</span></div>
+            <div class="ax-card-body" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:var(--muted);">Total Documents</span><span class="f-mono" style="font-weight:700;color:var(--accent);">24,817</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:var(--muted);">Vector Chunks</span><span class="f-mono" style="font-weight:700;color:var(--violet);">312K</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:var(--muted);">Avg Latency</span><span class="f-mono" style="font-weight:700;color:var(--green);">84ms</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:var(--muted);">Precision@5</span><span class="f-mono" style="font-weight:700;color:var(--gold);">94.3%</span></div>
+            </div>
+          </div>
+
+          <div class="ax-card">
+            <div class="ax-card-header"><span class="ax-card-title">Data Sources</span></div>
+            <div class="ax-card-body" style="display:flex;flex-direction:column;gap:0;">
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--rule);"><span style="font-size:12px;">SharePoint</span><span class="f-mono" style="font-size:11px;color:var(--accent);">8,421 docs</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--rule);"><span style="font-size:12px;">Confluence</span><span class="f-mono" style="font-size:11px;color:var(--violet);">3,812 pages</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--rule);"><span style="font-size:12px;">Google Drive</span><span class="f-mono" style="font-size:11px;color:var(--green);">5,290 files</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--rule);"><span style="font-size:12px;">Salesforce</span><span class="f-mono" style="font-size:11px;color:var(--gold);">4,102 records</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;"><span style="font-size:12px;">Jira</span><span class="f-mono" style="font-size:11px;color:var(--red);">3,192 tickets</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../axon-api.js"></script>
+<script>
+async function runSearch(query) {
+  if (!query.trim()) return;
+  const results = document.getElementById('kb-results');
+  results.innerHTML = `<div class="f-mono" style="font-size:11px;color:var(--accent);letter-spacing:0.12em;padding:20px 0;">SEARCHING KNOWLEDGE BASE...</div>`;
+
+  try {
+    const res = await AXON.searchKnowledge(query);
+    let html = `<div class="kb-answer">
+      <div class="f-mono" style="font-size:9px;color:var(--accent);letter-spacing:0.15em;margin-bottom:8px;">AI ANSWER · ${(res.confidence*100).toFixed(0)}% CONFIDENCE · ${res.latency_ms}ms</div>
+      <div style="font-size:13px;line-height:1.75;">${res.answer}</div>
+    </div>
+    <div class="f-mono" style="font-size:10px;color:var(--muted);letter-spacing:0.15em;margin-bottom:10px;text-transform:uppercase;">Source Documents</div>`;
+
+    (res.sources||[]).forEach(s => {
+      html += `<div class="kb-result">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:13px;font-weight:600;">📄 ${s.title}</span>
+          <span class="ax-badge green">${(s.relevance*100).toFixed(0)}%</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">${s.snippet}</div>
+        <div class="f-mono" style="font-size:9px;color:var(--dim);margin-top:8px;">${s.path}</div>
+      </div>`;
+    });
+
+    results.innerHTML = html;
+    showToast(`Found ${(res.sources||[]).length} sources`, 'ok');
+  } catch(e) {
+    results.innerHTML = `<div class="f-mono" style="font-size:11px;color:var(--red);padding:20px 0;">⚠️ Search failed — start the backend (./start.sh) and refresh.</div>`;
+    showToast('Backend offline', 'err');
+  }
+}
+
+document.getElementById('kb-search-btn').onclick = () => runSearch(document.getElementById('kb-query').value);
+document.getElementById('kb-query').addEventListener('keydown', e => { if(e.key==='Enter') runSearch(e.target.value); });
+document.querySelectorAll('.example-chip').forEach(chip => {
+  chip.onclick = () => { document.getElementById('kb-query').value = chip.dataset.q; runSearch(chip.dataset.q); };
+});
+</script>
+<script>document.addEventListener('DOMContentLoaded', function() { injectNav('knowledge_base'); });</script>
+</body>
+</html>

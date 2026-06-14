@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | Enterprise Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700;1,900&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+/* ── CREAM THEME (Pacôme-inspired) ─────────────────────── */
+:root{
+  --bg:       #F5F0E8;
+  --bg2:      #EDE8DC;
+  --bg3:      #E4DDD0;
+  --ink:      #0D0C0A;
+  --ink2:     #3A3A3A;
+  --muted:    #6B6355;
+  --dim:      #9B9080;
+  --rule:     #C9B89A;
+  --accent:   #1B3A6B;   /* Prussian Blue */
+  --red:      #E8402A;   /* Vermillion */
+  --gold:     #C9960C;   /* Raw Gold */
+  --green:    #2D6A4F;   /* Sap Green */
+}
+
+html,body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'DM Sans',sans-serif;
+  overflow-x:hidden;
+  scroll-behavior:smooth;
+}
+
+/* GRAIN */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size:200px 200px;
+  opacity:0.045;pointer-events:none;z-index:9999;
+  animation:grain 0.8s steps(2) infinite;
+}
+@keyframes grain{
+  0%,100%{transform:translate(0,0)}10%{transform:translate(-2%,-3%)}
+  20%{transform:translate(3%,2%)}30%{transform:translate(-1%,4%)}
+  40%{transform:translate(4%,-1%)}50%{transform:translate(-3%,3%)}
+  60%{transform:translate(2%,-4%)}70%{transform:translate(-4%,2%)}
+  80%{transform:translate(3%,3%)}90%{transform:translate(-2%,-2%)}
+}
+
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--rule);}
+
+/* ── TYPOGRAPHY ─────────────────────────────────────────── */
+.f-display{font-family:'Playfair Display',serif;}
+.f-mono{font-family:'JetBrains Mono',monospace;}
+.f-body{font-family:'DM Sans',sans-serif;}
+
+/* ── LAYOUT ─────────────────────────────────────────────── */
+.px{padding-left:64px;padding-right:64px;}
+.hairline{border-color:var(--rule);}
+
+/* ── BUTTONS ─────────────────────────────────────────────── */
+.btn-primary{
+  background:var(--accent);color:var(--bg);
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  font-weight:600;letter-spacing:0.15em;
+  padding:14px 32px;border:none;cursor:pointer;
+  transition:all 0.22s;display:inline-block;
+}
+.btn-primary:hover{background:var(--gold);color:var(--ink);}
+.btn-ghost{
+  background:transparent;color:var(--accent);
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  font-weight:500;letter-spacing:0.15em;
+  padding:14px 32px;border:1px solid rgba(27,58,107,0.3);
+  cursor:pointer;transition:all 0.22s;display:inline-block;
+}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+
+/* ── NAV ─────────────────────────────────────────────────── */
+#main-nav{
+  position:fixed;top:0;width:100%;z-index:100;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:20px 64px;
+  background:rgba(245,240,232,0.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid transparent;
+  transition:border-color 0.3s;
+}
+#main-nav.scrolled{border-bottom-color:var(--rule);}
+.nav-link{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  letter-spacing:0.12em;color:var(--muted);
+  text-decoration:none;transition:color 0.2s;position:relative;
+}
+.nav-link::after{
+  content:'';position:absolute;bottom:-2px;left:50%;right:50%;
+  height:1px;background:var(--accent);transition:all 0.25s ease;
+}
+.nav-link:hover{color:var(--ink);}
+.nav-link:hover::after{left:0;right:0;}
+.nav-deploy{color:var(--accent);font-weight:600;}
+
+/* ── ENTRY ───────────────────────────────────────────────── */
+#entry-screen{
+  position:fixed;inset:0;z-index:1000;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+#entry-screen h1{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:13vw;line-height:1;letter-spacing:-0.03em;
+  color:var(--ink);
+}
+.entry-rule{
+  width:220px;height:1px;
+  background:var(--rule);
+  margin:36px auto;
+}
+.entry-btn{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  letter-spacing:0.22em;color:var(--ink);background:none;border:none;
+  cursor:pointer;transition:color 0.2s;padding:8px 0;
+}
+.entry-btn:hover{color:var(--accent);}
+.entry-sub{
+  position:absolute;bottom:28px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--rule);letter-spacing:0.18em;
+}
+
+/* ── AGENT LIST ──────────────────────────────────────────── */
+.agent-item{
+  border-bottom:1px solid var(--rule);
+  padding:28px 0;
+  cursor:default;
+  transition:background 0.2s;
+  position:relative;
+}
+.agent-item:hover{background:rgba(27,58,107,0.03);}
+.agent-item:hover .agent-name{transform:translateX(8px);}
+.agent-item:hover .live-ops{color:var(--accent);}
+.agent-name{transition:transform 0.3s ease;display:block;}
+.live-ops{transition:color 0.3s ease;}
+
+/* HOVER THUMBNAIL */
+.agent-thumb{
+  position:absolute;right:0;top:50%;
+  transform:translateY(-50%) scale(0.92) rotate(-2deg);
+  width:260px;height:160px;
+  background:var(--bg2);
+  border:1px solid var(--rule);
+  border-radius:2px;overflow:hidden;
+  opacity:0;pointer-events:none;
+  transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  z-index:50;
+}
+.agent-item:hover .agent-thumb{
+  opacity:1;
+  transform:translateY(-50%) scale(1) rotate(0deg);
+}
+
+/* ── MAP ──────────────────────────────────────────────────── */
+#hero-map-container, #global-map-container{
+  width:100%;height:100%;
+  background:transparent;
+}
+#hero-map-container svg, #global-map-container svg{
+  width:100%;height:100%;
+}
+.country{
+  fill:#D4C5A9;stroke:#B5A48A;stroke-width:0.4px;
+  transition:fill 0.3s;
+}
+.country.active{fill:#C9B89A;}
+.country:hover{fill:#BFA880;}
+
+/* MAP CITY PULSES — Vermillion warm */
+.city-core{fill:#E8402A;}
+.city-ring{
+  fill:none;stroke:#E8402A;stroke-width:0.6px;
+  transform-origin:center center;
+}
+.city-ring-1{animation:cityPulse 2.4s ease-out infinite;}
+.city-ring-2{animation:cityPulse 2.4s ease-out infinite;animation-delay:0.8s;}
+.city-ring-3{animation:cityPulse 2.4s ease-out infinite;animation-delay:1.6s;}
+@keyframes cityPulse{0%{r:4;opacity:0.6;}100%{r:20;opacity:0;}}
+
+/* MAP ARCS — Prussian Blue */
+.map-arc{
+  fill:none;stroke:rgba(27,58,107,0.5);stroke-width:1px;
+  stroke-dasharray:6 4;
+  animation:arcFlow 3.5s linear infinite;
+}
+@keyframes arcFlow{from{stroke-dashoffset:100;}to{stroke-dashoffset:0;}}
+
+/* CITY LABELS */
+.city-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:7px;fill:var(--ink);font-weight:500;
+  letter-spacing:0.05em;
+}
+.city-ops{
+  font-family:'JetBrains Mono',monospace;
+  font-size:6px;fill:var(--muted);
+}
+
+/* ── TICKER ──────────────────────────────────────────────── */
+.ticker-wrap{overflow:hidden;white-space:nowrap;}
+.ticker-inner{
+  display:inline-block;
+  animation:ticker 45s linear infinite;
+}
+.ticker-inner:hover{animation-play-state:paused;}
+@keyframes ticker{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+/* ── CARDS ────────────────────────────────────────────────── */
+.card{
+  background:var(--bg2);
+  border:1px solid var(--rule);
+  padding:36px;
+}
+.price-card{position:relative;overflow:hidden;}
+.price-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+}
+.price-starter::before{background:var(--green);}
+.price-growth::before{background:linear-gradient(90deg,var(--accent),var(--gold));}
+.price-enterprise::before{background:#4A2080;}
+
+/* ── PHASE VIS ───────────────────────────────────────────── */
+.phase-vis{
+  background:var(--bg2);border:1px solid var(--rule);
+  padding:24px;height:220px;overflow:hidden;position:relative;
+}
+
+/* ── BLOCKQUOTE ──────────────────────────────────────────── */
+blockquote{
+  padding:52px 0;
+  border-bottom:1px solid var(--rule);
+}
+blockquote p{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(17px,1.8vw,24px);
+  color:var(--ink);line-height:1.7;
+  padding-left:24px;
+  border-left:2px solid var(--gold);
+  margin-bottom:20px;
+}
+blockquote footer{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--muted);letter-spacing:0.15em;
+  padding-left:24px;
+}
+
+/* ── SCROLL REVEAL ───────────────────────────────────────── */
+.reveal{opacity:0;transform:translateY(24px);transition:all 0.7s cubic-bezier(0.16,1,0.3,1);}
+.reveal.visible{opacity:1;transform:none;}
+
+/* ── OPS PANEL ───────────────────────────────────────────── */
+#ops-panel{
+  position:absolute;left:64px;top:50%;transform:translateY(-50%);
+  z-index:20;background:rgba(245,240,232,0.92);
+  border:1px solid var(--rule);
+  padding:28px 28px;width:264px;
+  backdrop-filter:blur(12px);
+  box-shadow:0 4px 32px rgba(13,12,10,0.1);
+}
+
+/* WAVEFORM */
+#wave-bars{display:flex;align-items:center;gap:2px;height:80%;width:100%;padding:12px;}
+.wbar{flex:1;background:var(--accent);border-radius:1px;min-height:2px;transition:height 0.08s ease;}
+
+/* TYPEWRITER LINES */
+@keyframes typeIn{from{opacity:0;transform:translateX(-5px);}to{opacity:1;transform:none;}}
+.tline{animation:typeIn 0.4s ease forwards;opacity:0;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);margin-bottom:7px;}
+
+/* NETWORK SVG uses ink colors on cream */
+</style>
+</head>
+<body>
+
+<!-- ═══ ENTRY SCREEN ═══ -->
+<div id="entry-screen">
+  <h1>AXON AI</h1>
+  <div class="entry-rule"></div>
+  <button class="entry-btn" onclick="startExperience()">↓&nbsp;&nbsp;ENTER</button>
+  <div class="entry-sub">ENTERPRISE AI &nbsp;·&nbsp; 7 AGENTS &nbsp;·&nbsp; v1.0</div>
+</div>
+
+<!-- ═══ NAV ═══ -->
+<nav id="main-nav">
+  <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:20px;color:var(--ink);letter-spacing:-0.02em;cursor:default;">AXON</div>
+  <div style="display:flex;gap:44px;">
+    <a href="#agents"  class="nav-link">AGENTS</a>
+    <a href="#platform" class="nav-link">PLATFORM</a>
+    <a href="#" class="nav-link">DOCS ↗</a>
+    <a href="#pricing" class="nav-link nav-deploy">DEPLOY</a>
+    <a href="../command_center/code.html" class="nav-link" style="color:var(--accent);font-weight:600;background:var(--accent);color:var(--bg);padding:8px 16px;font-size:10px;letter-spacing:0.12em;text-decoration:none;font-family:'JetBrains Mono',monospace;transition:background 0.2s;" onmouseover="this.style.background='#C9960C'" onmouseout="this.style.background='#1B3A6B'">DASHBOARD ↗</a>
+  </div>
+  <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.1em;">GRID &nbsp;·&nbsp; LIST &nbsp;<span style="color:var(--accent);">✦</span></div>
+</nav>
+
+<main>
+
+<!-- ═══ HERO ═══ -->
+<section style="min-height:100vh;display:grid;grid-template-columns:5fr 7fr;align-items:center;padding:0 64px;padding-top:80px;background:var(--bg);overflow:hidden;gap:40px;">
+
+  <!-- LEFT -->
+  <div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.22em;color:var(--red);margin-bottom:28px;text-transform:uppercase;">AXON AI &nbsp;·&nbsp; Enterprise Intelligence Platform</div>
+    <h2 class="f-display" style="font-style:italic;font-size:clamp(52px,7.5vw,104px);line-height:0.92;letter-spacing:-0.03em;color:var(--ink);">
+      Enterprise<br/>intelligence<br/><span style="color:var(--accent);">platform.</span>
+    </h2>
+    <p style="margin-top:28px;font-size:16px;color:var(--muted);line-height:1.75;max-width:360px;font-weight:300;">
+      Seven AI agents. One orchestrated ecosystem.<br/>Real-time intelligence across your enterprise.
+    </p>
+    <div style="margin-top:36px;display:flex;gap:14px;">
+      <button class="btn-primary">DEPLOY AXON →</button>
+      <button class="btn-ghost">▶ WATCH DEMO</button>
+    </div>
+    <div style="margin-top:36px;display:flex;gap:24px;">
+      <div style="padding:12px 16px;background:var(--bg2);border:1px solid var(--rule);border-top:2px solid var(--accent);">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:4px;">QUERIES TODAY</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:20px;color:var(--accent);font-weight:600;" id="hero-q">47,291</div>
+      </div>
+      <div style="padding:12px 16px;background:var(--bg2);border:1px solid var(--rule);border-top:2px solid var(--green);">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:4px;">AVG LATENCY</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:20px;color:var(--green);font-weight:600;" id="hero-lat">680ms</div>
+      </div>
+      <div style="padding:12px 16px;background:var(--bg2);border:1px solid var(--rule);border-top:2px solid var(--gold);">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:4px;">ACCURACY</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:20px;color:var(--gold);font-weight:600;">96.4%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT — D3 WORLD MAP -->
+  <div style="height:75vh;position:relative;" id="hero-map-container">
+    <svg id="hero-map" style="width:100%;height:100%;"></svg>
+  </div>
+</section>
+
+<!-- ═══ STATS BAR ═══ -->
+<section style="padding:52px 64px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--ink);">
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;">
+    <div style="padding-right:32px;border-right:1px solid rgba(242,240,235,0.12);">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(245,240,232,0.45);letter-spacing:0.15em;margin-bottom:10px;">QUERIES TODAY</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:48px;color:#F2F0EB;line-height:1;" id="stat-q">47,291</div>
+    </div>
+    <div style="padding:0 32px;border-right:1px solid rgba(242,240,235,0.12);">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(245,240,232,0.45);letter-spacing:0.15em;margin-bottom:10px;">NODES ACTIVE</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:48px;color:#F2F0EB;line-height:1;" id="stat-n">14,209</div>
+    </div>
+    <div style="padding:0 32px;border-right:1px solid rgba(242,240,235,0.12);">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(245,240,232,0.45);letter-spacing:0.15em;margin-bottom:10px;">SYSTEM UPTIME</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:48px;color:#F2F0EB;line-height:1;">99.99<span style="font-size:16px;">%</span></div>
+    </div>
+    <div style="padding-left:32px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(245,240,232,0.45);letter-spacing:0.15em;margin-bottom:10px;">AVG LATENCY</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:48px;color:#F2F0EB;line-height:1;" id="stat-lat">680<span style="font-size:16px;">ms</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ AGENTS ═══ -->
+<section id="agents" style="padding:100px 64px;background:var(--bg);">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--red);letter-spacing:0.22em;margin-bottom:52px;display:flex;align-items:center;gap:10px;text-transform:uppercase;">
+    <span style="width:5px;height:5px;border-radius:50%;background:var(--red);display:inline-block;"></span>
+    ACTIVE PROTOCOLS [07]
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 80px;">
+
+    <!-- 01 -->
+    <div class="agent-item" style="position:relative;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <span class="f-mono" style="font-size:11px;color:var(--dim);">[01]</span>
+            <span class="f-mono" style="font-size:9px;color:var(--accent);letter-spacing:0.12em;">AUDIO INTELLIGENCE</span>
+          </div>
+          <span class="agent-name f-display" style="font-style:italic;font-size:clamp(22px,2.6vw,38px);color:var(--ink);display:block;margin-bottom:4px;">Voice Copilot</span>
+          <p style="font-size:12px;color:var(--muted);">Real-time neural voice synthesis for enterprise.</p>
+        </div>
+        <span class="live-ops f-mono" style="font-size:11px;color:var(--dim);" id="ops-01">4.2K OPS</span>
+      </div>
+      <div class="agent-thumb">
+        <div id="wave-bars" style="display:flex;align-items:center;gap:2px;height:100%;padding:16px;"></div>
+      </div>
+    </div>
+
+    <!-- 02 -->
+    <div class="agent-item" style="position:relative;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <span class="f-mono" style="font-size:11px;color:var(--dim);">[02]</span>
+            <span class="f-mono" style="font-size:9px;color:var(--accent);letter-spacing:0.12em;">FRONT-DESK AI</span>
+          </div>
+          <span class="agent-name f-display" style="font-style:italic;font-size:clamp(22px,2.6vw,38px);color:var(--ink);display:block;margin-bottom:4px;">AI Receptionist</span>
+          <p style="font-size:12px;color:var(--muted);">Omni-channel triage with sentiment routing.</p>
+        </div>
+        <span class="live-ops f-mono" style="font-size:11px;color:var(--dim);" id="ops-02">1.8K OPS</span>
+      </div>
+      <div class="agent-thumb">
+        <svg width="100%" height="100%" viewBox="0 0 260 160" style="background:var(--bg2);">
+          <circle cx="130" cy="80" r="18" fill="none" stroke="rgba(27,58,107,0.4)" stroke-width="1"/>
+          <text x="130" y="84" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="var(--accent)">AXON</text>
+          <g stroke="rgba(27,58,107,0.25)" stroke-width="0.6" fill="none">
+            <line x1="130" y1="62" x2="130" y2="28"/><line x1="130" y1="98" x2="130" y2="132"/>
+            <line x1="114" y1="72" x2="82" y2="52"/><line x1="146" y1="88" x2="178" y2="108"/>
+            <line x1="114" y1="88" x2="82" y2="108"/><line x1="146" y1="72" x2="178" y2="52"/>
+          </g>
+          <g fill="rgba(27,58,107,0.7)">
+            <circle cx="130" cy="24" r="6"/><circle cx="130" cy="136" r="6"/>
+            <circle cx="78" cy="48" r="6"/><circle cx="182" cy="112" r="6"/>
+            <circle cx="78" cy="112" r="6"/><circle cx="182" cy="48" r="6"/>
+          </g>
+          <circle r="3.5" fill="var(--red)">
+            <animateMotion dur="4s" repeatCount="indefinite" path="M130,28 C178,52 182,112 130,136 C78,112 78,52 130,28"/>
+          </circle>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 03 -->
+    <div class="agent-item" style="position:relative;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <span class="f-mono" style="font-size:11px;color:var(--dim);">[03]</span>
+            <span class="f-mono" style="font-size:9px;color:var(--accent);letter-spacing:0.12em;">EXECUTIVE AI</span>
+          </div>
+          <span class="agent-name f-display" style="font-style:italic;font-size:clamp(22px,2.6vw,38px);color:var(--ink);display:block;margin-bottom:4px;">Executive Assistant</span>
+          <p style="font-size:12px;color:var(--muted);">Autonomous scheduling and brief compilation.</p>
+        </div>
+        <span class="live-ops f-mono" style="font-size:11px;color:var(--dim);" id="ops-03">9.4K OPS</span>
+      </div>
+      <div class="agent-thumb">
+        <svg width="100%" height="100%" viewBox="0 0 260 160" style="background:var(--bg2);">
+          <g stroke="rgba(27,58,107,0.15)" stroke-width="0.5" fill="none">
+            <line x1="25" y1="35" x2="235" y2="35"/><line x1="25" y1="60" x2="235" y2="60"/>
+            <line x1="25" y1="85" x2="235" y2="85"/><line x1="25" y1="110" x2="235" y2="110"/>
+            <line x1="25" y1="135" x2="235" y2="135"/>
+            <line x1="25" y1="20" x2="25" y2="145"/><line x1="67" y1="20" x2="67" y2="145"/>
+            <line x1="109" y1="20" x2="109" y2="145"/><line x1="151" y1="20" x2="151" y2="145"/>
+            <line x1="193" y1="20" x2="193" y2="145"/>
+          </g>
+          <rect x="30" y="40" width="32" height="18" fill="rgba(27,58,107,0.2)" rx="2"/>
+          <rect x="115" y="40" width="32" height="18" fill="rgba(201,150,12,0.2)" rx="2"/>
+          <rect x="72" y="65" width="32" height="18" fill="rgba(27,58,107,0.15)" rx="2"/>
+          <rect x="157" y="65" width="32" height="18" fill="rgba(232,64,42,0.15)" rx="2"/>
+          <rect x="30" y="90" width="74" height="18" fill="rgba(45,106,79,0.15)" rx="2"/>
+          <rect x="30" y="40" width="32" height="18" fill="rgba(27,58,107,0.35)" rx="2">
+            <animate attributeName="opacity" values="0.35;1;0.35" dur="2s" repeatCount="indefinite"/>
+          </rect>
+          <text x="46" y="52" text-anchor="middle" font-family="JetBrains Mono" font-size="5" fill="var(--accent)">MTG</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 04 -->
+    <div class="agent-item" style="position:relative;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <span class="f-mono" style="font-size:11px;color:var(--dim);">[04]</span>
+            <span class="f-mono" style="font-size:9px;color:var(--accent);letter-spacing:0.12em;">RAG ENGINE</span>
+          </div>
+          <span class="agent-name f-display" style="font-style:italic;font-size:clamp(22px,2.6vw,38px);color:var(--ink);display:block;margin-bottom:4px;">Knowledge Agent</span>
+          <p style="font-size:12px;color:var(--muted);">Vector-backed RAG across all siloed corporate data.</p>
+        </div>
+        <span class="live-ops f-mono" style="font-size:11px;color:var(--dim);" id="ops-04">22.1K OPS</span>
+      </div>
+      <div class="agent-thumb">
+        <svg width="100%" height="100%" viewBox="0 0 260 160" style="background:var(--bg2);">
+          <circle cx="130" cy="80" r="6" fill="var(--accent)" opacity="0.8"/>
+          <circle cx="130" cy="80" r="22" fill="none" stroke="rgba(27,58,107,0.3)" stroke-width="0.8">
+            <animate attributeName="r" values="22;36;22" dur="3s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.3;0;0.3" dur="3s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="130" cy="80" r="42" fill="none" stroke="rgba(27,58,107,0.2)" stroke-width="0.8">
+            <animate attributeName="r" values="42;56;42" dur="3s" begin="1s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.2;0;0.2" dur="3s" begin="1s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="130" cy="80" r="58" fill="none" stroke="rgba(27,58,107,0.1)" stroke-width="0.8">
+            <animate attributeName="r" values="58;70;58" dur="3s" begin="2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.1;0;0.1" dur="3s" begin="2s" repeatCount="indefinite"/>
+          </circle>
+          <g font-family="JetBrains Mono" font-size="6" fill="var(--muted)">
+            <text x="60" y="38">DOC_847.pdf</text><text x="155" y="52">POLICY_v4.md</text>
+            <text x="40" y="95">CRM_DATA</text><text x="160" y="108">REPORTS_Q3</text>
+            <text x="90" y="135">CONFLUENCE</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 05 -->
+    <div class="agent-item" style="position:relative;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <span class="f-mono" style="font-size:11px;color:var(--dim);">[05]</span>
+            <span class="f-mono" style="font-size:9px;color:var(--accent);letter-spacing:0.12em;">AUTOMATION</span>
+          </div>
+          <span class="agent-name f-display" style="font-style:italic;font-size:clamp(22px,2.6vw,38px);color:var(--ink);display:block;margin-bottom:4px;">Workflow Agent</span>
+          <p style="font-size:12px;color:var(--muted);">Multi-step autonomous enterprise process execution.</p>
+        </div>
+        <span class="live-ops f-mono" style="font-size:11px;color:var(--dim);" id="ops-05">6.7K OPS</span>
+      </div>
+      <div class="agent-thumb">
+        <svg width="100%" height="100%" viewBox="0 0 260 160" style="background:var(--bg2);">
+          <line x1="30" y1="80" x2="230" y2="80" stroke="rgba(27,58,107,0.2)" stroke-width="0.5"/>
+          <rect x="25" y="68" width="28" height="22" fill="var(--bg)" stroke="rgba(27,58,107,0.4)" stroke-width="0.8" rx="2"/>
+          <rect x="82" y="68" width="28" height="22" fill="var(--bg)" stroke="rgba(27,58,107,0.4)" stroke-width="0.8" rx="2"/>
+          <rect x="139" y="68" width="28" height="22" fill="var(--bg)" stroke="rgba(27,58,107,0.4)" stroke-width="0.8" rx="2"/>
+          <rect x="196" y="68" width="28" height="22" fill="var(--bg)" stroke="rgba(27,58,107,0.4)" stroke-width="0.8" rx="2"/>
+          <text x="39" y="82" text-anchor="middle" font-family="JetBrains Mono" font-size="5" fill="var(--accent)">TRIG</text>
+          <text x="96" y="82" text-anchor="middle" font-family="JetBrains Mono" font-size="5" fill="var(--accent)">PROC</text>
+          <text x="153" y="82" text-anchor="middle" font-family="JetBrains Mono" font-size="5" fill="var(--accent)">ACT</text>
+          <text x="210" y="82" text-anchor="middle" font-family="JetBrains Mono" font-size="5" fill="var(--accent)">DONE</text>
+          <circle r="4" fill="var(--red)">
+            <animateMotion dur="3s" repeatCount="indefinite" path="M39,80 L96,80 L153,80 L210,80"/>
+          </circle>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 06 -->
+    <div class="agent-item" style="position:relative;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <span class="f-mono" style="font-size:11px;color:var(--dim);">[06]</span>
+            <span class="f-mono" style="font-size:9px;color:var(--accent);letter-spacing:0.12em;">GENERATIVE</span>
+          </div>
+          <span class="agent-name f-display" style="font-style:italic;font-size:clamp(22px,2.6vw,38px);color:var(--ink);display:block;margin-bottom:4px;">Productivity Suite</span>
+          <p style="font-size:12px;color:var(--muted);">Doc generation, summarization and enterprise search.</p>
+        </div>
+        <span class="live-ops f-mono" style="font-size:11px;color:var(--dim);" id="ops-06">11.3K OPS</span>
+      </div>
+      <div class="agent-thumb" style="display:flex;flex-direction:column;justify-content:center;gap:10px;padding:20px;background:var(--bg2);">
+        <div style="height:1px;background:var(--accent);opacity:0.6;width:80%;animation:twLine 2.2s ease infinite;"></div>
+        <div style="height:1px;background:var(--accent);opacity:0.4;width:55%;animation:twLine 2.2s ease 0.4s infinite;"></div>
+        <div style="height:1px;background:var(--accent);opacity:0.5;width:90%;animation:twLine 2.2s ease 0.8s infinite;"></div>
+        <div style="height:1px;background:var(--accent);opacity:0.3;width:45%;animation:twLine 2.2s ease 1.2s infinite;"></div>
+        <div style="height:1px;background:var(--accent);opacity:0.5;width:70%;animation:twLine 2.2s ease 1.6s infinite;"></div>
+        <style>@keyframes twLine{0%,100%{opacity:0.15;}50%{opacity:0.7;}}</style>
+      </div>
+    </div>
+
+    <!-- 07 FULL WIDTH -->
+    <div class="agent-item" style="position:relative;grid-column:1/-1;padding:36px 0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <span class="f-mono" style="font-size:11px;color:var(--dim);">[07]</span>
+            <span class="f-mono" style="font-size:9px;color:var(--accent);letter-spacing:0.12em;">META-AGENT</span>
+          </div>
+          <span class="f-display" style="font-style:italic;font-size:clamp(36px,4.5vw,60px);color:var(--ink);display:block;margin-bottom:6px;">Orchestrator</span>
+          <p style="font-size:13px;color:var(--muted);">Routes, coordinates and optimises the entire AXON ecosystem in real time.</p>
+        </div>
+        <span class="live-ops f-mono" style="font-size:11px;color:var(--dim);" id="ops-07">47.2K OPS</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ OPERATING GLOBALLY ═══ -->
+<section id="platform" style="background:var(--bg2);padding-top:80px;position:relative;overflow:hidden;">
+
+  <div style="padding:0 64px 48px;">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.2em;margin-bottom:16px;text-transform:uppercase;">Global Operations</div>
+    <div class="f-display" style="font-style:italic;font-size:clamp(44px,6.5vw,88px);line-height:0.9;letter-spacing:-0.03em;color:var(--ink);">OPERATING<br/>GLOBALLY</div>
+  </div>
+
+  <!-- MAP + PANEL -->
+  <div style="position:relative;height:62vh;">
+
+    <!-- OPS PANEL -->
+    <div id="ops-panel">
+      <div class="f-mono" style="font-size:10px;color:var(--accent);letter-spacing:0.2em;margin-bottom:14px;">LIVE OPERATIONS</div>
+      <div class="f-mono" style="font-size:44px;color:var(--ink);line-height:1;margin-bottom:20px;" id="global-ops">128,491</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px;">
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span class="f-mono" style="font-size:10px;color:var(--muted);">INDIA</span><span class="f-mono" style="font-size:10px;color:var(--accent);">32,491</span></div><div style="height:2px;background:var(--rule);"><div style="height:100%;background:var(--accent);width:92%;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span class="f-mono" style="font-size:10px;color:var(--muted);">USA</span><span class="f-mono" style="font-size:10px;color:var(--accent);">48,102</span></div><div style="height:2px;background:var(--rule);"><div style="height:100%;background:var(--accent);width:84%;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span class="f-mono" style="font-size:10px;color:var(--muted);">UK</span><span class="f-mono" style="font-size:10px;color:var(--accent);">18,290</span></div><div style="height:2px;background:var(--rule);"><div style="height:100%;background:var(--accent);width:65%;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span class="f-mono" style="font-size:10px;color:var(--muted);">JAPAN</span><span class="f-mono" style="font-size:10px;color:var(--accent);">21,004</span></div><div style="height:2px;background:var(--rule);"><div style="height:100%;background:var(--accent);width:71%;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span class="f-mono" style="font-size:10px;color:var(--muted);">SINGAPORE</span><span class="f-mono" style="font-size:10px;color:var(--accent);">8,604</span></div><div style="height:2px;background:var(--rule);"><div style="height:100%;background:var(--accent);width:52%;"></div></div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;padding-top:14px;border-top:1px solid var(--rule);">
+        <span style="width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block;"></span>
+        <span class="f-mono" style="font-size:9px;color:var(--green);letter-spacing:0.1em;">ALL SYSTEMS OPERATIONAL</span>
+      </div>
+    </div>
+
+    <!-- D3 MAP -->
+    <div id="global-map-container" style="position:absolute;inset:0;">
+      <svg id="global-map" style="width:100%;height:100%;"></svg>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div style="border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 0;background:var(--bg3);">
+    <div class="ticker-wrap">
+      <div class="ticker-inner f-mono" style="font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;">
+        &nbsp;&nbsp;&nbsp;&nbsp;↗ NEW YORK &nbsp;·&nbsp; WORKFLOW AGENT &nbsp;·&nbsp; Invoice processed 1.2s &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; ↗ MUMBAI &nbsp;·&nbsp; KNOWLEDGE AGENT &nbsp;·&nbsp; 847 queries served &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; ↗ TOKYO &nbsp;·&nbsp; VOICE COPILOT &nbsp;·&nbsp; Meeting scheduled &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; ↗ LONDON &nbsp;·&nbsp; EXEC ASSISTANT &nbsp;·&nbsp; Board deck drafted &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; ↗ SINGAPORE &nbsp;·&nbsp; ORCHESTRATOR &nbsp;·&nbsp; 4 agents coordinated &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; ↗ DUBAI &nbsp;·&nbsp; RECEPTIONIST &nbsp;·&nbsp; Ticket #4821 resolved &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; ↗ NEW YORK &nbsp;·&nbsp; WORKFLOW AGENT &nbsp;·&nbsp; Invoice processed 1.2s &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; ↗ MUMBAI &nbsp;·&nbsp; KNOWLEDGE AGENT &nbsp;·&nbsp; 847 queries served &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; ↗ TOKYO &nbsp;·&nbsp; VOICE COPILOT &nbsp;·&nbsp; Meeting scheduled &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; ↗ LONDON &nbsp;·&nbsp; EXEC ASSISTANT &nbsp;·&nbsp; Board deck drafted
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ORCHESTRATION ═══ -->
+<section style="padding:120px 64px;background:var(--bg);position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;">
+    <div class="f-display" style="font-style:italic;font-size:18vw;color:rgba(13,12,10,0.04);white-space:nowrap;line-height:1;">Under 800ms</div>
+  </div>
+  <div style="position:relative;z-index:1;display:flex;flex-direction:column;gap:140px;">
+
+    <!-- Phase 01 -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;">
+      <div>
+        <div class="f-mono" style="font-size:10px;color:var(--accent);letter-spacing:0.2em;margin-bottom:18px;">[ PHASE 01 ]</div>
+        <h3 class="f-display" style="font-style:italic;font-size:clamp(44px,5vw,68px);color:var(--ink);line-height:1;margin-bottom:20px;">Ingestion.</h3>
+        <p style="font-size:15px;color:var(--muted);line-height:1.75;max-width:400px;">Raw enterprise data streams through AXON's secure pipelines, undergoing immediate structural sanitization and context tagging.</p>
+      </div>
+      <div class="phase-vis">
+        <div class="tline" style="animation-delay:0.1s;">&gt; STREAMING UUID: 8273-X92-AL...</div>
+        <div class="tline" style="animation-delay:0.5s;">&gt; VALIDATING PACKETS: 100%</div>
+        <div class="tline" style="animation-delay:0.9s;">&gt; DECRYPTING AES-256 LAYER...</div>
+        <div class="tline" style="animation-delay:1.3s;">&gt; CONTEXT TAGGING: 14 entities found</div>
+        <div class="tline" style="animation-delay:1.7s;">&gt; ROUTING TO ORCHESTRATOR...</div>
+        <div class="tline" style="animation-delay:2.1s;padding-left:12px;border-left:2px solid var(--accent);color:var(--green);">&gt; STATUS: INGESTION COMPLETE ✓</div>
+      </div>
+    </div>
+
+    <!-- Phase 02 -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;direction:rtl;">
+      <div style="direction:ltr;">
+        <div class="f-mono" style="font-size:10px;color:var(--accent);letter-spacing:0.2em;margin-bottom:18px;">[ PHASE 02 ]</div>
+        <h3 class="f-display" style="font-style:italic;font-size:clamp(44px,5vw,68px);color:var(--ink);line-height:1;margin-bottom:20px;">Orchestration.</h3>
+        <p style="font-size:15px;color:var(--muted);line-height:1.75;max-width:400px;">The master agent reads intent, selects the optimal agent combination, loads memory context, and dispatches with full situational awareness.</p>
+      </div>
+      <div class="phase-vis" style="direction:ltr;">
+        <svg width="100%" height="100%" viewBox="0 0 400 200" style="background:var(--bg2);">
+          <circle cx="200" cy="100" r="20" fill="none" stroke="rgba(27,58,107,0.4)" stroke-width="1"/>
+          <text x="200" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="6.5" fill="var(--accent)">AXON</text>
+          <g stroke="rgba(27,58,107,0.25)" stroke-width="0.7" fill="none">
+            <line x1="200" y1="80" x2="200" y2="25"/><line x1="200" y1="120" x2="200" y2="175"/>
+            <line x1="184" y1="91" x2="132" y2="58"/><line x1="216" y1="109" x2="268" y2="142"/>
+            <line x1="184" y1="109" x2="132" y2="142"/><line x1="216" y1="91" x2="268" y2="58"/>
+          </g>
+          <g font-family="JetBrains Mono" font-size="5.5" fill="var(--accent)" text-anchor="middle">
+            <circle cx="200" cy="21" r="9" fill="var(--bg)" stroke="rgba(27,58,107,0.35)" stroke-width="0.8"/><text x="200" y="24">VOICE</text>
+            <circle cx="200" cy="179" r="9" fill="var(--bg)" stroke="rgba(27,58,107,0.35)" stroke-width="0.8"/><text x="200" y="182">RECPT</text>
+            <circle cx="124" cy="54" r="9" fill="var(--bg)" stroke="rgba(27,58,107,0.35)" stroke-width="0.8"/><text x="124" y="57">EXEC</text>
+            <circle cx="276" cy="146" r="9" fill="var(--bg)" stroke="rgba(27,58,107,0.35)" stroke-width="0.8"/><text x="276" y="149">KNOW</text>
+            <circle cx="124" cy="146" r="9" fill="var(--bg)" stroke="rgba(27,58,107,0.35)" stroke-width="0.8"/><text x="124" y="149">WORK</text>
+            <circle cx="276" cy="54" r="9" fill="var(--bg)" stroke="rgba(27,58,107,0.35)" stroke-width="0.8"/><text x="276" y="57">PROD</text>
+          </g>
+          <circle r="3.5" fill="var(--red)">
+            <animateMotion dur="5s" repeatCount="indefinite" path="M200,80 L200,25 M200,100 L132,58 M200,100 L268,142"/>
+          </circle>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Phase 03 -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;">
+      <div>
+        <div class="f-mono" style="font-size:10px;color:var(--accent);letter-spacing:0.2em;margin-bottom:18px;">[ PHASE 03 ]</div>
+        <h3 class="f-display" style="font-style:italic;font-size:clamp(44px,5vw,68px);color:var(--ink);line-height:1;margin-bottom:20px;">Execution.</h3>
+        <p style="font-size:15px;color:var(--muted);line-height:1.75;max-width:400px;">Agents act autonomously — calling APIs, querying knowledge bases, generating content — then respond with precision in under 800ms.</p>
+      </div>
+      <div class="phase-vis">
+        <div class="f-mono" style="font-size:10px;color:var(--accent);line-height:2;">
+          <div>&gt; Querying CRM for account_id: 92831</div>
+          <div>&gt; Found match. Extracting interactions.</div>
+          <div>&gt; Generating synthesis...</div>
+          <div style="margin-top:10px;padding:10px;border:1px solid rgba(27,58,107,0.2);background:rgba(27,58,107,0.04);font-size:9.5px;color:var(--ink);line-height:1.6;">
+            OUTPUT: "Client requires urgent restock in Singapore hub. Priority 1. Escalating to Workflow Agent."
+          </div>
+          <div style="margin-top:10px;color:var(--green);">&gt; RESPONSE DELIVERED: 647ms ✓</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ PULL QUOTE ═══ -->
+<section style="background:var(--accent);padding:80px 64px;text-align:center;">
+  <div class="f-display" style="font-style:italic;font-size:clamp(28px,3.5vw,52px);color:var(--bg);line-height:1.4;max-width:800px;margin:0 auto;">
+    "The first time an enterprise truly thinks in real time."
+  </div>
+  <div class="f-mono" style="font-size:11px;color:rgba(245,240,232,0.5);letter-spacing:0.15em;margin-top:24px;">— AXON AI RESEARCH TEAM, 2025</div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section style="padding:100px 64px;background:var(--bg);">
+  <blockquote>
+    <p>"AXON transformed our infrastructure from a series of disconnected tools into a singular, reactive intelligence."</p>
+    <footer>— CHIEF TECHNOLOGY OFFICER, GLOBAL LOGISTICS CORP</footer>
+  </blockquote>
+  <blockquote>
+    <p>"The latency improvements alone saved us millions in customer support overhead. It's just better engineering."</p>
+    <footer>— VP OF PRODUCT, FINSTREAM</footer>
+  </blockquote>
+  <blockquote style="border-bottom:none;">
+    <p>"Finally, an AI platform that understands enterprise compliance. Deployed in 24 hours without a single security flag."</p>
+    <footer>— HEAD OF IT, SOVEREIGN HEALTH</footer>
+  </blockquote>
+</section>
+
+<!-- ═══ PRICING ═══ -->
+<section id="pricing" style="padding:100px 64px;background:var(--bg2);border-top:1px solid var(--rule);">
+  <h2 class="f-display" style="font-style:italic;font-size:clamp(36px,4.5vw,60px);color:var(--ink);margin-bottom:60px;">Invest in intelligence.</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;">
+
+    <div class="card price-card price-starter">
+      <div class="f-mono" style="font-size:10px;color:var(--muted);letter-spacing:0.2em;margin-bottom:28px;">STARTER</div>
+      <div class="f-display" style="font-size:44px;color:var(--ink);line-height:1;margin-bottom:6px;">$2,500<span style="font-size:15px;color:var(--muted);">/mo</span></div>
+      <div class="f-mono" style="font-size:10px;color:var(--muted);margin-bottom:28px;">2 ACTIVE AGENTS</div>
+      <ul style="flex:1;display:flex;flex-direction:column;gap:12px;margin-bottom:36px;list-style:none;">
+        <li style="font-size:13px;color:var(--muted);display:flex;gap:10px;"><span style="color:var(--green);">·</span>50,000 Operations/month</li>
+        <li style="font-size:13px;color:var(--muted);display:flex;gap:10px;"><span style="color:var(--green);">·</span>24h Support SLA</li>
+        <li style="font-size:13px;color:var(--muted);display:flex;gap:10px;"><span style="color:var(--green);">·</span>Standard analytics</li>
+        <li style="font-size:13px;color:var(--muted);display:flex;gap:10px;"><span style="color:var(--green);">·</span>REST API access</li>
+      </ul>
+      <button class="btn-ghost" style="width:100%;text-align:center;">GET STARTED</button>
+    </div>
+
+    <div class="card price-card price-growth" style="background:var(--ink);position:relative;">
+      <div style="position:absolute;top:18px;right:18px;background:var(--gold);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:8px;font-weight:700;letter-spacing:0.12em;padding:3px 8px;">MOST POPULAR</div>
+      <div class="f-mono" style="font-size:10px;color:rgba(245,240,232,0.5);letter-spacing:0.2em;margin-bottom:28px;">GROWTH</div>
+      <div class="f-display" style="font-size:44px;color:#F2F0EB;line-height:1;margin-bottom:6px;">$8,000<span style="font-size:15px;color:rgba(245,240,232,0.4);">/mo</span></div>
+      <div class="f-mono" style="font-size:10px;color:rgba(245,240,232,0.4);margin-bottom:28px;">5 ACTIVE AGENTS</div>
+      <ul style="flex:1;display:flex;flex-direction:column;gap:12px;margin-bottom:36px;list-style:none;">
+        <li style="font-size:13px;color:rgba(245,240,232,0.6);display:flex;gap:10px;"><span style="color:#00E5A0;">·</span>250,000 Operations/month</li>
+        <li style="font-size:13px;color:rgba(245,240,232,0.6);display:flex;gap:10px;"><span style="color:#00E5A0;">·</span>Dedicated Account Manager</li>
+        <li style="font-size:13px;color:rgba(245,240,232,0.6);display:flex;gap:10px;"><span style="color:#00E5A0;">·</span>Advanced analytics</li>
+        <li style="font-size:13px;color:rgba(245,240,232,0.6);display:flex;gap:10px;"><span style="color:#00E5A0;">·</span>Custom integrations</li>
+        <li style="font-size:13px;color:rgba(245,240,232,0.6);display:flex;gap:10px;"><span style="color:#00E5A0;">·</span>Priority 4h SLA</li>
+      </ul>
+      <button style="width:100%;text-align:center;background:var(--gold);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:0.15em;padding:14px 32px;border:none;cursor:pointer;">CHOOSE GROWTH</button>
+    </div>
+
+    <div class="card price-card price-enterprise">
+      <div class="f-mono" style="font-size:10px;color:var(--muted);letter-spacing:0.2em;margin-bottom:28px;">ENTERPRISE</div>
+      <div class="f-display" style="font-size:44px;color:#4A2080;line-height:1;margin-bottom:6px;">Custom</div>
+      <div class="f-mono" style="font-size:10px;color:var(--muted);margin-bottom:28px;">UNLIMITED AGENTS</div>
+      <ul style="flex:1;display:flex;flex-direction:column;gap:12px;margin-bottom:36px;list-style:none;">
+        <li style="font-size:13px;color:var(--muted);display:flex;gap:10px;"><span style="color:#4A2080;">·</span>Unlimited operations</li>
+        <li style="font-size:13px;color:var(--muted);display:flex;gap:10px;"><span style="color:#4A2080;">·</span>Custom SLAs & compliance</li>
+        <li style="font-size:13px;color:var(--muted);display:flex;gap:10px;"><span style="color:#4A2080;">·</span>On-premise deployment</li>
+        <li style="font-size:13px;color:var(--muted);display:flex;gap:10px;"><span style="color:#4A2080;">·</span>White-glove onboarding</li>
+        <li style="font-size:13px;color:var(--muted);display:flex;gap:10px;"><span style="color:#4A2080;">·</span>Dedicated engineering team</li>
+      </ul>
+      <button style="width:100%;text-align:center;background:#4A2080;color:#F2F0EB;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.15em;padding:14px 32px;border:none;cursor:pointer;">CONTACT SALES</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<section style="padding:120px 64px;background:var(--bg);text-align:center;position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(27,58,107,0.04) 0%,transparent 65%);pointer-events:none;"></div>
+  <h2 class="f-display" style="font-style:italic;font-size:clamp(72px,14vw,200px);color:var(--ink);line-height:0.88;letter-spacing:-0.03em;margin-bottom:28px;">Deploy.</h2>
+  <p class="f-display" style="font-style:italic;font-size:clamp(18px,2.5vw,32px);color:var(--muted);margin-bottom:44px;">Your enterprise. 7 agents. 24 hours.</p>
+  <div style="display:flex;gap:14px;justify-content:center;">
+    <button class="btn-primary">START DEPLOYMENT →</button>
+    <button class="btn-ghost">BOOK A DEMO</button>
+  </div>
+  <div class="f-mono" style="margin-top:28px;font-size:10px;color:var(--rule);letter-spacing:0.12em;">
+    <span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--green);margin-right:8px;vertical-align:middle;"></span>
+    2,400+ ENTERPRISE TEAMS &nbsp;·&nbsp; 99.9% UPTIME SLA &nbsp;·&nbsp; NO CREDIT CARD REQUIRED
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer style="padding:28px 64px;border-top:1px solid var(--rule);background:var(--bg);display:flex;justify-content:space-between;align-items:center;">
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span style="width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block;"></span>
+    <span class="f-mono" style="font-size:10px;color:var(--muted);letter-spacing:0.1em;">ALL SYSTEMS OPERATIONAL</span>
+  </div>
+  <div class="f-display" style="font-style:italic;font-size:17px;color:var(--ink);">AXON AI ©2025</div>
+  <a href="#" class="f-mono" style="font-size:10px;color:var(--muted);text-decoration:none;letter-spacing:0.1em;transition:color 0.2s;" onmouseover="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--ink')" onmouseout="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--muted')">↑ BACK TO TOP</a>
+</footer>
+
+</main>
+
+<script>
+// ── ENTRY ────────────────────────────────────────────────
+function startExperience(){
+  const el = document.getElementById('entry-screen');
+  el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+  el.style.opacity = '0';
+  el.style.transform = 'scale(1.03)';
+  setTimeout(()=>{ el.style.display='none'; }, 700);
+}
+
+// ── NAV SCROLL ───────────────────────────────────────────
+window.addEventListener('scroll', ()=>{
+  document.getElementById('main-nav').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── WAVEFORM ─────────────────────────────────────────────
+const wc = document.getElementById('wave-bars');
+if(wc){
+  for(let i=0;i<32;i++){
+    const b = document.createElement('div');
+    b.className='wbar';
+    b.style.cssText='flex:1;background:var(--accent);border-radius:1px;min-height:2px;transition:height 0.08s ease;';
+    wc.appendChild(b);
+  }
+  setInterval(()=>{
+    for(const b of wc.children){
+      b.style.height = (8+Math.random()*80)+'%';
+    }
+  }, 90);
+}
+
+// ── LIVE COUNTERS ────────────────────────────────────────
+let gOps=128491, hQ=47291, hLat=680, nodes=14209;
+const opsIds = {'ops-01':4200,'ops-02':1800,'ops-03':9400,'ops-04':22100,'ops-05':6700,'ops-06':11300,'ops-07':47200};
+
+setInterval(()=>{
+  gOps += Math.floor(Math.random()*8)+1;
+  hQ   += Math.floor(Math.random()*5)+1;
+  nodes+= Math.floor(Math.random()*3);
+  hLat  = Math.max(580,Math.min(780,hLat+Math.floor((Math.random()-.5)*25)));
+  const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.innerHTML=v; };
+  set('global-ops', gOps.toLocaleString());
+  set('stat-q',     hQ.toLocaleString());
+  set('stat-n',     nodes.toLocaleString());
+  set('hero-q',     hQ.toLocaleString());
+  set('stat-lat',   hLat+'<span style="font-size:16px;">ms</span>');
+  set('hero-lat',   hLat+'ms');
+}, 2000);
+
+setInterval(()=>{
+  for(const [id,base] of Object.entries(opsIds)){
+    opsIds[id] += Math.floor(Math.random()*15)+1;
+    const e = document.getElementById(id);
+    if(e) e.textContent = opsIds[id]>=1000 ? (opsIds[id]/1000).toFixed(1)+'K OPS' : opsIds[id]+' OPS';
+  }
+},2500);
+
+// ── SCROLL REVEAL ────────────────────────────────────────
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(e=>obs.observe(e));
+
+// ── D3 WORLD MAP ─────────────────────────────────────────
+const CITIES = [
+  {name:'NEW YORK',    lon:-74.0, lat:40.7,  ops:'4.1K'},
+  {name:'LONDON',      lon:-0.1,  lat:51.5,  ops:'3.2K'},
+  {name:'MUMBAI',      lon:72.8,  lat:19.0,  ops:'2.8K'},
+  {name:'TOKYO',       lon:139.7, lat:35.6,  ops:'4.1K'},
+  {name:'SINGAPORE',   lon:103.8, lat:1.3,   ops:'2.4K'},
+  {name:'SÃO PAULO',   lon:-46.6, lat:-23.5, ops:'1.9K'},
+  {name:'DUBAI',       lon:55.2,  lat:25.2,  ops:'2.1K'},
+  {name:'SYDNEY',      lon:151.2, lat:-33.8, ops:'1.6K'},
+  {name:'BERLIN',      lon:13.4,  lat:52.5,  ops:'1.8K'},
+  {name:'TORONTO',     lon:-79.3, lat:43.7,  ops:'2.2K'},
+  {name:'BANGALORE',   lon:77.6,  lat:12.9,  ops:'3.1K'},
+  {name:'SEOUL',       lon:126.9, lat:37.5,  ops:'2.7K'},
+];
+
+const ARCS = [
+  ['NEW YORK','LONDON'],['LONDON','DUBAI'],['DUBAI','MUMBAI'],
+  ['MUMBAI','SINGAPORE'],['SINGAPORE','TOKYO'],['TOKYO','SEOUL'],
+  ['NEW YORK','SÃO PAULO'],['TORONTO','NEW YORK'],
+  ['BERLIN','LONDON'],['SINGAPORE','SYDNEY'],['BANGALORE','SINGAPORE'],
+];
+
+const ACTIVE_COUNTRIES = [840,826,356,392,702,784,250,276,36,76,124,410];
+
+function buildMap(svgId, containerId){
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  const W = container.clientWidth || 900;
+  const H = container.clientHeight || 500;
+
+  const svg = d3.select('#'+svgId)
+    .attr('viewBox',`0 0 ${W} ${H}`)
+    .attr('preserveAspectRatio','xMidYMid meet');
+
+  // Ocean background — warm sand
+  svg.append('rect').attr('width',W).attr('height',H).attr('fill','#E8E1D3');
+
+  const proj = d3.geoNaturalEarth1()
+    .scale(W/6.3)
+    .translate([W/2, H/2]);
+
+  const path = d3.geoPath().projection(proj);
+
+  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+    .then(r=>r.json())
+    .then(world=>{
+      const countries = topojson.feature(world, world.objects.countries);
+
+      // Draw countries
+      svg.selectAll('.country')
+        .data(countries.features)
+        .join('path')
+        .attr('class','country')
+        .classed('active', d=> ACTIVE_COUNTRIES.includes(+d.id))
+        .attr('d', path);
+
+      // City lookup
+      const cityMap = {};
+      CITIES.forEach(c=>{ cityMap[c.name]=c; });
+
+      // Draw arcs
+      ARCS.forEach((pair,i)=>{
+        const a = cityMap[pair[0]], b = cityMap[pair[1]];
+        if(!a||!b) return;
+        const pa = proj([a.lon,a.lat]);
+        const pb = proj([b.lon,b.lat]);
+        if(!pa||!pb) return;
+        const mx = (pa[0]+pb[0])/2;
+        const my = (pa[1]+pb[1])/2 - Math.hypot(pb[0]-pa[0],pb[1]-pa[1])*0.35;
+        svg.append('path')
+          .attr('class','map-arc')
+          .attr('d',`M${pa[0]},${pa[1]} Q${mx},${my} ${pb[0]},${pb[1]}`)
+          .style('animation-delay', (i*0.4)+'s');
+      });
+
+      // Draw cities
+      CITIES.forEach((c,i)=>{
+        const p = proj([c.lon,c.lat]);
+        if(!p) return;
+        const g = svg.append('g').attr('transform',`translate(${p[0]},${p[1]})`);
+
+        // Pulse rings
+        [0,0.8,1.6].forEach((delay,j)=>{
+          g.append('circle')
+            .attr('class',`city-ring city-ring-${j+1}`)
+            .attr('r',4)
+            .style('animation-delay',delay+'s');
+        });
+
+        // Core dot
+        g.append('circle')
+          .attr('r',3.5)
+          .attr('class','city-core')
+          .style('filter','drop-shadow(0 0 3px rgba(232,64,42,0.6))');
+
+        // Label
+        const lx = c.lon > 100 ? -6 : 7;
+        const anchor = c.lon > 100 ? 'end' : 'start';
+        g.append('text')
+          .attr('class','city-label')
+          .attr('x',lx).attr('y',-7)
+          .attr('text-anchor',anchor)
+          .text(c.name);
+        g.append('text')
+          .attr('class','city-ops')
+          .attr('x',lx).attr('y',2)
+          .attr('text-anchor',anchor)
+          .text(c.ops+' OPS/HR');
+      });
+    })
+    .catch(()=>{
+      // Fallback if fetch fails
+      svg.append('text')
+        .attr('x',W/2).attr('y',H/2)
+        .attr('text-anchor','middle')
+        .attr('fill','var(--muted)')
+        .attr('font-family','JetBrains Mono')
+        .attr('font-size','12')
+        .text('Map loading — check internet connection');
+    });
+}
+
+window.addEventListener('load', ()=>{
+  buildMap('hero-map','hero-map-container');
+  buildMap('global-map','global-map-container');
+});
+</script>
+
+<script src="../axon-api.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Landing page live counter updates from backend
+  async function updateLandingMetrics() {
+    try {
+      const m = await AXON.metrics();
+      const set = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = typeof v === 'number' ? v.toLocaleString() : v; };
+      set('hero-q',   m.queries_today);
+      set('hero-lat', m.latency_ms + 'ms');
+      set('stat-q',   m.queries_today);
+      set('stat-n',   m.nodes_active);
+      set('stat-lat', m.latency_ms);
+      set('global-ops', m.global_ops);
+    } catch(e) { console.warn('Backend not connected yet:', e.message); }
+  }
+  updateLandingMetrics();
+  setInterval(updateLandingMetrics, 5000);
+});
+</script>
+</body>
+</html>

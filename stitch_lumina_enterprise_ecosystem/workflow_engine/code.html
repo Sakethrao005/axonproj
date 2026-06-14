@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | Workflow Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="../axon-theme.css" rel="stylesheet"/>
+<style>
+.wf-canvas{
+  position:relative;min-height:240px;background:var(--bg);
+  background-image:radial-gradient(circle, var(--rule) 1px, transparent 1px);
+  background-size:24px 24px;border:1px solid var(--rule);overflow-x:auto;
+}
+.wf-node{
+  position:absolute;background:var(--bg2);border:1px solid var(--rule);
+  padding:10px 14px;min-width:120px;transition:all 0.4s;
+}
+.wf-node.running{border-color:var(--accent);box-shadow:0 0 0 1px rgba(27,58,107,0.15);}
+.wf-node.complete{border-color:var(--green);}
+.wf-node-title{font-size:11.5px;font-weight:600;margin-bottom:3px;}
+.wf-node-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);}
+.wf-node-status{display:flex;align-items:center;gap:5px;margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:9px;}
+.template-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--rule);font-size:12.5px;cursor:pointer;
+  transition:color 0.2s;
+}
+.template-item:hover{color:var(--accent);}
+.template-item:last-child{border-bottom:none;}
+</style>
+</head>
+<body>
+
+<div class="ax-shell">
+  <aside class="ax-sidebar">
+    <div class="ax-sidebar-logo">AXON</div>
+    <div class="ax-sidebar-section">Overview</div>
+    <a class="ax-nav-item" href="../command_center/code.html"><span class="ax-nav-icon">◈</span>Command Center</a>
+    <a class="ax-nav-item" href="../orchestration_view/code.html"><span class="ax-nav-icon">◌</span>Orchestration</a>
+    <a class="ax-nav-item" href="../system_logs/code.html"><span class="ax-nav-icon">▸</span>System Logs</a>
+    <div class="ax-sidebar-section" style="margin-top:20px;">Agents</div>
+    <a class="ax-nav-item" href="../agent_chat/code.html"><span class="ax-nav-icon">◎</span>Agent Chat</a>
+    <a class="ax-nav-item" href="../knowledge_base/code.html"><span class="ax-nav-icon">◉</span>Knowledge Base</a>
+    <a class="ax-nav-item" href="../voice_copilot/code.html"><span class="ax-nav-icon">◈</span>Voice Copilot</a>
+    <a class="ax-nav-item active" href="../workflow_engine/code.html"><span class="ax-nav-icon">◆</span>Workflow Engine</a>
+    <a class="ax-nav-item" href="../executive_assistant/code.html"><span class="ax-nav-icon">◇</span>Exec Assistant</a>
+    <a class="ax-nav-item" href="../ai_receptionist/code.html"><span class="ax-nav-icon">○</span>AI Receptionist</a>
+    <a class="ax-nav-item" href="../productivity_suite/code.html"><span class="ax-nav-icon">▷</span>Productivity</a>
+    <div class="ax-sidebar-footer">
+      <span class="ax-pulse" style="background:var(--green);"></span>
+      ALL SYSTEMS OPERATIONAL
+    </div>
+  </aside>
+
+  <main class="ax-main">
+    <div class="ax-header">
+      <div>
+        <div class="ax-header-title">Workflow Engine</div>
+        <div class="ax-header-sub">Autonomous multi-step process execution</div>
+      </div>
+      <a href="../axon_ai_real_time_global_intelligence/code.html" class="ax-btn ax-btn-ghost">← HOME</a>
+    </div>
+
+    <div class="ax-content">
+
+      <div class="ax-card" style="margin-bottom:20px;">
+        <div class="ax-card-header">
+          <span class="ax-card-title" id="wf-title">Workflow: Employee Onboarding</span>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <span class="ax-badge gold" id="wf-status">READY</span>
+            <button class="ax-btn ax-btn-primary" id="run-btn" style="padding:6px 16px;">▶ RUN</button>
+          </div>
+        </div>
+        <div class="ax-card-body">
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span class="f-mono" style="font-size:9px;color:var(--muted);letter-spacing:0.15em;">PROGRESS</span>
+              <span class="f-mono" style="font-size:9px;color:var(--accent);" id="wf-progress-pct">0%</span>
+            </div>
+            <div class="ax-progress"><div class="ax-progress-fill" id="wf-progress-fill" style="width:0%;"></div></div>
+          </div>
+          <div class="wf-canvas" id="wf-canvas" style="height:260px;"></div>
+        </div>
+      </div>
+
+      <div class="ax-grid-3">
+        <div class="ax-card">
+          <div class="ax-card-header"><span class="ax-card-title">Templates</span></div>
+          <div class="ax-card-body">
+            <div class="template-item" data-wf="employee_onboarding"><span>Employee Onboarding</span><span class="f-mono" style="font-size:9px;color:var(--dim);">→</span></div>
+            <div class="template-item" data-wf="invoice_processing"><span>Invoice Processing</span><span class="f-mono" style="font-size:9px;color:var(--dim);">→</span></div>
+            <div class="template-item" data-wf="client_offboarding"><span>Client Offboarding</span><span class="f-mono" style="font-size:9px;color:var(--dim);">→</span></div>
+            <div class="template-item"><span>IT Provisioning</span><span class="f-mono" style="font-size:9px;color:var(--dim);">→</span></div>
+            <div class="template-item"><span>Budget Approval</span><span class="f-mono" style="font-size:9px;color:var(--dim);">→</span></div>
+          </div>
+        </div>
+        <div class="ax-card">
+          <div class="ax-card-header"><span class="ax-card-title">Recent Runs</span></div>
+          <div class="ax-card-body">
+            <div class="template-item"><span>TK-4821</span><span class="ax-badge green">Completed</span></div>
+            <div class="template-item"><span>TK-4819</span><span class="ax-badge blue">In Progress</span></div>
+            <div class="template-item"><span>TK-4818</span><span class="ax-badge green">Completed</span></div>
+            <div class="template-item"><span>TK-4817</span><span class="ax-badge red">Failed</span></div>
+            <div class="template-item"><span>TK-4816</span><span class="ax-badge green">Completed</span></div>
+          </div>
+        </div>
+        <div class="ax-card">
+          <div class="ax-card-header"><span class="ax-card-title">Integrations</span></div>
+          <div class="ax-card-body">
+            <div class="template-item"><span>SAP ERP</span><span class="ax-badge green">Connected</span></div>
+            <div class="template-item"><span>Salesforce</span><span class="ax-badge green">Active</span></div>
+            <div class="template-item"><span>Jira</span><span class="ax-badge green">Active</span></div>
+            <div class="template-item"><span>Slack</span><span class="ax-badge green">Active</span></div>
+            <div class="template-item"><span>Workday HR</span><span class="ax-badge green">Active</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../axon-api.js"></script>
+<script>
+const ICONS = {
+  'Create HR Profile':'👤','Provision Email':'📧','Setup Permissions':'🔐','Order Equipment':'💻',
+  'Send Welcome Pack':'📦','Schedule Orientation':'📅','Notify Manager':'💬',
+  'Extract Invoice Data':'📄','Validate Vendor':'✅','Check Budget':'💰','Route for Approval':'🔀',
+  'Post to Ledger':'📊','Notify Vendor':'✉️',
+  'Export Client Data':'📤','Archive Records':'🗄️','Revoke Access':'🔒','Final Billing':'💳','Send Summary':'📋'
+};
+
+const NODE_POSITIONS = [
+  [20,90],[200,30],[200,150],[380,90],[560,30],[560,150],[740,90]
+];
+
+let currentWF = 'employee_onboarding';
+
+function renderWorkflow(steps, title) {
+  document.getElementById('wf-title').textContent = 'Workflow: ' + title;
+  const canvas = document.getElementById('wf-canvas');
+  canvas.innerHTML = '';
+
+  // SVG connections
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.style.position = 'absolute';
+  svg.style.inset = '0';
+  svg.style.width = '100%';
+  svg.style.height = '100%';
+  svg.style.pointerEvents = 'none';
+  canvas.style.position = 'relative';
+  canvas.style.minWidth = Math.max(880, steps.length*130) + 'px';
+  canvas.appendChild(svg);
+
+  steps.forEach((step, i) => {
+    const pos = NODE_POSITIONS[i] || [20+i*130, 90];
+    if (i > 0) {
+      const prev = NODE_POSITIONS[i-1] || [20+(i-1)*130, 90];
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1', prev[0]+65); line.setAttribute('y1', prev[1]+25);
+      line.setAttribute('x2', pos[0]); line.setAttribute('y2', pos[1]+25);
+      line.setAttribute('stroke','var(--rule)'); line.setAttribute('stroke-width','1');
+      line.setAttribute('stroke-dasharray','4 3');
+      svg.appendChild(line);
+    }
+    const node = document.createElement('div');
+    node.className = 'wf-node ' + step.status;
+    node.style.left = pos[0]+'px';
+    node.style.top = pos[1]+'px';
+    node.dataset.idx = i;
+    const icon = ICONS[step.title] || '⚙️';
+    const statusColor = step.status==='complete' ? 'var(--green)' : step.status==='running' ? 'var(--accent)' : 'var(--muted)';
+    node.innerHTML = `
+      <div style="font-size:18px;margin-bottom:4px;">${icon}</div>
+      <div class="wf-node-title">${step.title}</div>
+      <div class="wf-node-sub">${step.tool}</div>
+      <div class="wf-node-status"><span style="color:${statusColor};">●</span><span style="color:var(--muted);">${step.status}</span></div>
+    `;
+    canvas.appendChild(node);
+  });
+}
+
+async function loadWorkflow(type) {
+  currentWF = type;
+  try {
+    const res = await AXON.runWorkflow(type, {});
+    renderWorkflow(res.steps, res.workflow);
+    document.getElementById('wf-progress-pct').textContent = res.progress + '%';
+    document.getElementById('wf-progress-fill').style.width = res.progress + '%';
+    document.getElementById('wf-status').textContent = res.status.toUpperCase();
+    document.getElementById('wf-status').className = 'ax-badge ' + (res.status==='running'?'blue':'gold');
+    return res;
+  } catch(e) {
+    showToast('Backend offline — showing demo data', 'warn');
+    // Fallback demo data
+    const demo = [
+      {title:'Create HR Profile', tool:'WORKDAY_API', status:'complete'},
+      {title:'Provision Email', tool:'AZURE_AD', status:'complete'},
+      {title:'Setup Permissions', tool:'IAM_SERVICE', status:'running'},
+      {title:'Order Equipment', tool:'ASSET_MGMT', status:'queued'},
+      {title:'Send Welcome Pack', tool:'SENDGRID', status:'queued'},
+      {title:'Schedule Orientation', tool:'GCAL_API', status:'queued'},
+      {title:'Notify Manager', tool:'SLACK_API', status:'queued'},
+    ];
+    renderWorkflow(demo, 'Employee Onboarding');
+    document.getElementById('wf-progress-fill').style.width = '28%';
+    document.getElementById('wf-progress-pct').textContent = '28%';
+  }
+}
+
+document.getElementById('run-btn').onclick = async () => {
+  document.getElementById('wf-status').textContent = 'RUNNING';
+  document.getElementById('wf-status').className = 'ax-badge blue';
+  const res = await loadWorkflow(currentWF);
+  showToast('Workflow started — ' + (res?.workflow_id || 'WF-DEMO'), 'ok');
+
+  // Animate progress
+  let prog = res?.progress || 28;
+  const interval = setInterval(() => {
+    prog = Math.min(100, prog + Math.random()*10 + 3);
+    document.getElementById('wf-progress-fill').style.width = prog + '%';
+    document.getElementById('wf-progress-pct').textContent = Math.round(prog) + '%';
+    // advance node states
+    document.querySelectorAll('.wf-node').forEach((n,i) => {
+      const ratio = (i+1)/document.querySelectorAll('.wf-node').length*100;
+      if (prog >= ratio) { n.classList.remove('running'); n.classList.add('complete'); n.querySelector('.wf-node-status span:last-child').textContent='complete'; n.querySelector('.wf-node-status span:first-child').style.color='var(--green)';}
+      else if (prog >= ratio - 100/document.querySelectorAll('.wf-node').length) { n.classList.add('running'); n.querySelector('.wf-node-status span:last-child').textContent='running'; n.querySelector('.wf-node-status span:first-child').style.color='var(--accent)';}
+    });
+    if (prog >= 100) {
+      clearInterval(interval);
+      document.getElementById('wf-status').textContent = 'COMPLETE';
+      document.getElementById('wf-status').className = 'ax-badge green';
+      showToast('Workflow complete ✓', 'ok');
+    }
+  }, 1000);
+};
+
+document.querySelectorAll('.template-item[data-wf]').forEach(item => {
+  item.onclick = () => loadWorkflow(item.dataset.wf);
+});
+
+loadWorkflow('employee_onboarding');
+</script>
+<script>document.addEventListener('DOMContentLoaded', function() { injectNav('workflow_engine'); });</script>
+</body>
+</html>
