@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="../axon-theme.css" rel="stylesheet"/>
+<style>
+.agent-card{
+  background:var(--bg2);border:1px solid var(--rule);padding:18px;
+  position:relative;overflow:hidden;transition:all 0.25s;cursor:pointer;
+}
+.agent-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.agent-icon{
+  width:36px;height:36px;border-radius:2px;display:flex;
+  align-items:center;justify-content:center;font-size:16px;margin-bottom:12px;
+}
+</style>
+</head>
+<body>
+
+<div class="ax-shell">
+  <aside class="ax-sidebar">
+    <div class="ax-sidebar-logo">AXON</div>
+    <div class="ax-sidebar-section">Overview</div>
+    <a class="ax-nav-item active" href="../command_center/code.html"><span class="ax-nav-icon">◈</span>Command Center</a>
+    <a class="ax-nav-item" href="../orchestration_view/code.html"><span class="ax-nav-icon">◌</span>Orchestration</a>
+    <a class="ax-nav-item" href="../system_logs/code.html"><span class="ax-nav-icon">▸</span>System Logs</a>
+    <div class="ax-sidebar-section" style="margin-top:20px;">Agents</div>
+    <a class="ax-nav-item" href="../agent_chat/code.html"><span class="ax-nav-icon">◎</span>Agent Chat</a>
+    <a class="ax-nav-item" href="../agent_chat/code.html" style="padding-left:48px;font-size:11.5px;"><span style="color:var(--gold);">+7</span> Specialists</a>
+    <a class="ax-nav-item" href="../knowledge_base/code.html"><span class="ax-nav-icon">◉</span>Knowledge Base</a>
+    <a class="ax-nav-item" href="../voice_copilot/code.html"><span class="ax-nav-icon">◈</span>Voice Copilot</a>
+    <a class="ax-nav-item" href="../workflow_engine/code.html"><span class="ax-nav-icon">◆</span>Workflow Engine</a>
+    <a class="ax-nav-item" href="../executive_assistant/code.html"><span class="ax-nav-icon">◇</span>Exec Assistant</a>
+    <a class="ax-nav-item" href="../ai_receptionist/code.html"><span class="ax-nav-icon">○</span>AI Receptionist</a>
+    <a class="ax-nav-item" href="../productivity_suite/code.html"><span class="ax-nav-icon">▷</span>Productivity</a>
+        <div class="ax-sidebar-section" style="margin-top:20px;">Specialists</div>
+    <a class="ax-nav-item" href="../data_analyst/code.html"><span class="ax-nav-icon">📊</span>Data Analyst</a>
+    <a class="ax-nav-item" href="../compliance_risk/code.html"><span class="ax-nav-icon">🛡️</span>Compliance</a>
+    <a class="ax-nav-item" href="../sales_crm/code.html"><span class="ax-nav-icon">🎯</span>Sales & CRM</a>
+    <a class="ax-nav-item" href="../it_support/code.html"><span class="ax-nav-icon">🧑‍💻</span>IT Support</a>
+    <a class="ax-nav-item" href="../hr_onboarding/code.html"><span class="ax-nav-icon">🎓</span>HR & Onboarding</a>
+    <a class="ax-nav-item" href="../translator/code.html"><span class="ax-nav-icon">🌐</span>Translator</a>
+    <a class="ax-nav-item" href="../finance_forecasting/code.html"><span class="ax-nav-icon">📈</span>Finance</a>
+    <div class="ax-sidebar-footer">
+      <span class="ax-pulse" style="background:var(--green);"></span>
+      ALL SYSTEMS OPERATIONAL
+    </div>
+  </aside>
+
+  <main class="ax-main">
+    <div class="ax-header">
+      <div>
+        <div class="ax-header-title">Command Center</div>
+        <div class="ax-header-sub">Real-time enterprise intelligence overview</div>
+      </div>
+      <a href="../axon_ai_real_time_global_intelligence/code.html" class="ax-btn ax-btn-ghost">← HOME</a>
+    </div>
+
+    <div class="ax-content">
+
+      <div class="ax-grid-4 ax-reveal visible" style="margin-bottom:24px;">
+        <div class="ax-metric blue">
+          <div class="ax-metric-label">Queries Today</div>
+          <div class="ax-metric-value" id="m-queries">47,291</div>
+          <div class="ax-metric-sub">↑ 18% vs yesterday</div>
+        </div>
+        <div class="ax-metric green">
+          <div class="ax-metric-label">Avg Latency</div>
+          <div class="ax-metric-value" id="m-latency">680ms</div>
+          <div class="ax-metric-sub">↓ 12% improved</div>
+        </div>
+        <div class="ax-metric gold">
+          <div class="ax-metric-label">Nodes Active</div>
+          <div class="ax-metric-value" id="m-nodes">14,209</div>
+          <div class="ax-metric-sub">Across 12 regions</div>
+        </div>
+        <div class="ax-metric violet">
+          <div class="ax-metric-label">Global Ops</div>
+          <div class="ax-metric-value" id="m-globalops">128,491</div>
+          <div class="ax-metric-sub">↑ 31% this month</div>
+        </div>
+      </div>
+
+      <div class="ax-reveal visible" style="margin-bottom:24px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div class="f-mono" style="font-size:10px;color:var(--red);letter-spacing:0.22em;display:flex;align-items:center;gap:8px;">
+            <span class="ax-pulse" style="background:var(--red);"></span>
+            ACTIVE PROTOCOLS [14]
+          </div>
+        </div>
+        <div class="ax-grid-3" id="agent-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));"></div>
+      </div>
+
+      <div class="ax-card ax-reveal visible">
+        <div class="ax-card-header">
+          <span class="ax-card-title">Live Orchestration Flow</span>
+          <span class="ax-badge blue">ACTIVE</span>
+        </div>
+        <div class="ax-card-body">
+          <div style="display:flex;align-items:center;gap:0;overflow-x:auto;padding:8px 0;" id="flow-row">
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../axon-config.js"></script>
+<script src="../axon-api.js"></script>
+<script>
+const AGENTS_META = [
+  {id:'voice',        name:'Voice Copilot',     type:'MULTIMODAL',    icon:'🎙️', color:'#00D4FF', page:'voice_copilot'},
+  {id:'receptionist', name:'AI Receptionist',   type:'CONVERSATIONAL',icon:'📞', color:'#4A2080', page:'ai_receptionist'},
+  {id:'exec',         name:'Exec Assistant',    type:'AUTONOMOUS',    icon:'🎩', color:'#C9960C', page:'executive_assistant'},
+  {id:'knowledge',    name:'Knowledge Agent',   type:'RAG',           icon:'📚', color:'#2D6A4F', page:'knowledge_base'},
+  {id:'workflow',     name:'Workflow Agent',    type:'AUTONOMOUS',    icon:'⚡', color:'#E8402A', page:'workflow_engine'},
+  {id:'productivity', name:'Productivity Suite',type:'GENERATIVE',    icon:'💼', color:'#C45C7A', page:'productivity_suite'},
+  {id:'orchestrator', name:'Orchestrator',      type:'META-AGENT',    icon:'🔄', color:'#1B3A6B', page:'orchestration_view'},
+  {id:'analyst',      name:'Data Analyst',      type:'BUSINESS INTEL',icon:'📊', color:'#1B3A6B', page:'data_analyst'},
+  {id:'compliance',   name:'Compliance & Risk', type:'GOVERNANCE',    icon:'🛡️', color:'#E8402A', page:'compliance_risk'},
+  {id:'sales',        name:'Sales & CRM',       type:'PIPELINE',      icon:'🎯', color:'#C9960C', page:'sales_crm'},
+  {id:'itsupport',    name:'IT Support',        type:'DEVOPS',        icon:'🧑‍💻', color:'#2D6A4F', page:'it_support'},
+  {id:'hr',           name:'HR & Onboarding',   type:'PEOPLE OPS',    icon:'🎓', color:'#C45C7A', page:'hr_onboarding'},
+  {id:'translator',   name:'Translator',        type:'LOCALIZATION',  icon:'🌐', color:'#00BFA5', page:'translator'},
+  {id:'finance',      name:'Finance & Forecasting',type:'FINOPS',     icon:'📈', color:'#4A2080', page:'finance_forecasting'},
+];
+
+const FLOW_STEPS = [
+  {icon:'👤',label:'User<br/>Input',step:'INPUT'},
+  {icon:'🧠',label:'Intent<br/>Parse',step:'NLU'},
+  {icon:'🔀',label:'Agent<br/>Router',step:'ROUTE'},
+  {icon:'⚡',label:'Execute<br/>Task',step:'EXEC'},
+  {icon:'🧩',label:'Tool<br/>Calls',step:'TOOLS'},
+  {icon:'🗂️',label:'Memory<br/>Update',step:'MEM'},
+  {icon:'✅',label:'Response<br/>Out',step:'OUT'},
+];
+
+function renderFlow() {
+  const row = document.getElementById('flow-row');
+  row.innerHTML = '';
+  FLOW_STEPS.forEach((s,i) => {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;align-items:center;';
+    wrap.innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;min-width:90px;">
+        <div class="flow-box" data-i="${i}" style="width:60px;height:52px;border:1px solid var(--rule);background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;transition:all 0.4s;">
+          <span style="font-size:17px;">${s.icon}</span><span class="f-mono" style="font-size:8.5px;color:var(--muted);">${s.step}</span>
+        </div>
+        <span class="f-mono" style="font-size:8.5px;color:var(--muted);text-align:center;line-height:1.4;">${s.label}</span>
+      </div>
+      ${i<6?'<div style="width:18px;height:1px;background:var(--rule);margin-bottom:24px;"></div>':''}
+    `;
+    row.appendChild(wrap);
+  });
+}
+
+function renderAgents(agents) {
+  const grid = document.getElementById('agent-grid');
+  grid.innerHTML = '';
+  AGENTS_META.forEach(meta => {
+    const live = (agents||[]).find(a => a.id === meta.id) || {ops: 5000, accuracy: 95, status: 'online'};
+    const card = document.createElement('div');
+    card.className = 'agent-card';
+    card.innerHTML = `
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:${meta.color};"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div class="agent-icon" style="background:${meta.color}1A;">${meta.icon}</div>
+        <span class="ax-badge ${live.status==='online'?'green':'gold'}">${live.status.toUpperCase()}</span>
+      </div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:2px;">${meta.name}</div>
+      <div class="f-mono" style="font-size:9px;color:var(--muted);letter-spacing:0.1em;margin-bottom:12px;">${meta.type}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="f-mono" style="font-size:18px;font-weight:700;color:${meta.color};">${(live.ops/1000).toFixed(1)}K</div>
+          <div class="f-mono" style="font-size:8.5px;color:var(--dim);letter-spacing:0.1em;">OPS</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="f-mono" style="font-size:14px;font-weight:600;">${live.accuracy}%</div>
+          <div class="f-mono" style="font-size:8.5px;color:var(--dim);letter-spacing:0.1em;">ACCURACY</div>
+        </div>
+      </div>
+    `;
+    card.onclick = () => window.location.href = `../${meta.page}/code.html`;
+    grid.appendChild(card);
+  });
+}
+
+async function loadData() {
+  try {
+    const [metrics, agents] = await Promise.all([AXON.metrics(), AXON.agents()]);
+    countUp(document.getElementById('m-queries'), metrics.queries_today);
+    document.getElementById('m-latency').textContent = metrics.latency_ms + 'ms';
+    countUp(document.getElementById('m-nodes'), metrics.nodes_active);
+    countUp(document.getElementById('m-globalops'), metrics.global_ops);
+    renderAgents(agents);
+  } catch(e) {
+    renderAgents([]);
+  }
+}
+
+renderFlow();
+let flowStep = 3;
+setInterval(() => {
+  document.querySelectorAll('.flow-box').forEach((el,i) => {
+    if (i === flowStep) { el.style.borderColor = 'var(--accent)'; el.style.background = 'rgba(27,58,107,0.06)'; }
+    else if (i === 6 && flowStep === 5) { el.style.borderColor = 'var(--green)'; el.style.background = 'rgba(45,106,79,0.06)'; }
+    else { el.style.borderColor = 'var(--rule)'; el.style.background = 'var(--bg)'; }
+  });
+  flowStep = (flowStep + 1) % 6;
+}, 1500);
+
+renderAgents([]);
+loadData();
+setInterval(loadData, 6000);
+</script>
+<script>document.addEventListener('DOMContentLoaded', function() { injectNav('command_center'); });</script>
+</body>
+</html>

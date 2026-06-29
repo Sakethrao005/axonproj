@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | Voice Copilot</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="../axon-theme.css" rel="stylesheet"/>
+<style>
+.voice-orb-wrap{display:flex;flex-direction:column;align-items:center;padding:48px 0;}
+.voice-orb{
+  width:128px;height:128px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, var(--accent), var(--violet));
+  display:flex;align-items:center;justify-content:center;font-size:42px;
+  cursor:pointer;transition:all 0.3s;position:relative;
+  box-shadow:0 0 0 0 rgba(27,58,107,0.2);
+}
+.voice-orb::before, .voice-orb::after{
+  content:'';position:absolute;border-radius:50%;border:1px solid rgba(27,58,107,0.25);
+}
+.voice-orb::before{inset:-10px;}
+.voice-orb::after{inset:-24px;border-color:rgba(27,58,107,0.12);}
+.voice-orb.listening{animation:orbPulse 1s infinite;}
+.voice-orb.listening::before{animation:ringExpand 2s infinite;}
+.voice-orb.listening::after{animation:ringExpand 2s infinite 0.5s;}
+@keyframes orbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes ringExpand{0%{transform:scale(1);opacity:0.6}100%{transform:scale(1.3);opacity:0}}
+.waveform{display:flex;align-items:center;gap:3px;height:36px;margin:24px 0;}
+.wave-bar{width:3px;background:var(--accent);border-radius:1px;transition:height 0.1s;min-height:3px;}
+.transcript{text-align:center;max-width:420px;font-size:14px;color:var(--muted);line-height:1.7;font-style:italic;min-height:50px;font-family:'Playfair Display',serif;}
+.response-card{margin-top:20px;background:var(--bg2);border:1px solid var(--rule);border-left:3px solid var(--green);padding:16px 20px;max-width:420px;text-align:left;}
+.quick-cmd{
+  background:var(--bg2);border:1px solid var(--rule);padding:10px 14px;
+  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);
+  cursor:pointer;transition:all 0.2s;margin-bottom:8px;
+}
+.quick-cmd:hover{border-color:var(--accent);color:var(--accent);}
+</style>
+</head>
+<script src="../auth/axon-config.js"></script>
+<script src="../auth/axon-auth-guard.js"></script>
+<body>
+
+<div class="ax-shell">
+  <aside class="ax-sidebar">
+    <div class="ax-sidebar-logo">AXON</div>
+    <div class="ax-sidebar-section">Overview</div>
+    <a class="ax-nav-item" href="../command_center/code.html"><span class="ax-nav-icon">◈</span>Command Center</a>
+    <a class="ax-nav-item" href="../orchestration_view/code.html"><span class="ax-nav-icon">◌</span>Orchestration</a>
+    <a class="ax-nav-item" href="../system_logs/code.html"><span class="ax-nav-icon">▸</span>System Logs</a>
+    <div class="ax-sidebar-section" style="margin-top:20px;">Agents</div>
+    <a class="ax-nav-item" href="../agent_chat/code.html"><span class="ax-nav-icon">◎</span>Agent Chat</a>
+    <a class="ax-nav-item" href="../agent_chat/code.html" style="padding-left:48px;font-size:11.5px;"><span style="color:var(--gold);">+7</span> Specialists</a>
+    <a class="ax-nav-item" href="../knowledge_base/code.html"><span class="ax-nav-icon">◉</span>Knowledge Base</a>
+    <a class="ax-nav-item active" href="../voice_copilot/code.html"><span class="ax-nav-icon">◈</span>Voice Copilot</a>
+    <a class="ax-nav-item" href="../workflow_engine/code.html"><span class="ax-nav-icon">◆</span>Workflow Engine</a>
+    <a class="ax-nav-item" href="../executive_assistant/code.html"><span class="ax-nav-icon">◇</span>Exec Assistant</a>
+    <a class="ax-nav-item" href="../ai_receptionist/code.html"><span class="ax-nav-icon">○</span>AI Receptionist</a>
+    <a class="ax-nav-item" href="../productivity_suite/code.html"><span class="ax-nav-icon">▷</span>Productivity</a>
+        <div class="ax-sidebar-section" style="margin-top:20px;">Specialists</div>
+    <a class="ax-nav-item" href="../data_analyst/code.html"><span class="ax-nav-icon">📊</span>Data Analyst</a>
+    <a class="ax-nav-item" href="../compliance_risk/code.html"><span class="ax-nav-icon">🛡️</span>Compliance</a>
+    <a class="ax-nav-item" href="../sales_crm/code.html"><span class="ax-nav-icon">🎯</span>Sales & CRM</a>
+    <a class="ax-nav-item" href="../it_support/code.html"><span class="ax-nav-icon">🧑‍💻</span>IT Support</a>
+    <a class="ax-nav-item" href="../hr_onboarding/code.html"><span class="ax-nav-icon">🎓</span>HR & Onboarding</a>
+    <a class="ax-nav-item" href="../translator/code.html"><span class="ax-nav-icon">🌐</span>Translator</a>
+    <a class="ax-nav-item" href="../finance_forecasting/code.html"><span class="ax-nav-icon">📈</span>Finance</a>
+    <div class="ax-sidebar-footer">
+      <span class="ax-pulse" style="background:var(--green);"></span>
+      ALL SYSTEMS OPERATIONAL
+    </div>
+  </aside>
+
+  <main class="ax-main">
+    <div class="ax-header">
+      <div>
+        <div class="ax-header-title">Voice Copilot</div>
+        <div class="ax-header-sub">Real-time voice interaction · Whisper v3</div>
+      </div>
+      <a href="../axon_ai_real_time_global_intelligence/code.html" class="ax-btn ax-btn-ghost">← HOME</a>
+    </div>
+
+    <div class="ax-content">
+      <div class="ax-grid-2">
+
+        <div class="ax-card">
+          <div class="ax-card-header">
+            <span class="ax-card-title">Voice Interface</span>
+            <span class="ax-badge blue">WHISPER V3</span>
+          </div>
+          <div class="ax-card-body">
+            <div class="voice-orb-wrap">
+              <div class="voice-orb" id="orb">🎙️</div>
+              <div class="f-mono" style="margin-top:16px;font-size:10px;color:var(--muted);letter-spacing:0.18em;" id="orb-status">CLICK TO SPEAK</div>
+              <div class="waveform" id="waveform"></div>
+              <div class="transcript" id="transcript">Click the orb to start voice interaction</div>
+              <div class="response-card" id="response-card" style="display:none;">
+                <div class="f-mono" style="font-size:9px;color:var(--green);letter-spacing:0.15em;margin-bottom:8px;">AGENT RESPONSE</div>
+                <div style="font-size:12.5px;line-height:1.75;" id="response-text"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="ax-card">
+            <div class="ax-card-header"><span class="ax-card-title">Voice Stats</span></div>
+            <div class="ax-card-body" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:var(--muted);">STT Latency</span><span class="f-mono" style="font-weight:700;color:var(--accent);">620ms</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:var(--muted);">Confidence</span><span class="f-mono" style="font-weight:700;color:var(--green);">98.2%</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:var(--muted);">Languages</span><span class="f-mono" style="font-weight:700;color:var(--gold);">12 active</span></div>
+              <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:var(--muted);">Sessions Today</span><span class="f-mono" style="font-weight:700;color:var(--violet);">284</span></div>
+            </div>
+          </div>
+
+          <div class="ax-card">
+            <div class="ax-card-header"><span class="ax-card-title">Quick Commands</span></div>
+            <div class="ax-card-body">
+              <div class="quick-cmd" data-cmd="Schedule a product review meeting tomorrow at 2pm">"Schedule meeting tomorrow 2pm"</div>
+              <div class="quick-cmd" data-cmd="Summarize today's priority emails">"Summarize today's emails"</div>
+              <div class="quick-cmd" data-cmd="What's on my calendar for this week?">"What's on my calendar?"</div>
+              <div class="quick-cmd" data-cmd="Draft a reply to the CFO's budget email">"Draft reply to CFO email"</div>
+              <div class="quick-cmd" data-cmd="Show me the key findings from Q3 report">"Show Q3 report findings"</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../axon-config.js"></script>
+<script src="../axon-api.js"></script>
+<script>
+// Build waveform bars
+const wf = document.getElementById('waveform');
+for(let i=0;i<28;i++){
+  const bar = document.createElement('div');
+  bar.className = 'wave-bar';
+  bar.style.height = '8%';
+  wf.appendChild(bar);
+}
+let listening = false;
+let waveInterval;
+
+function setWave(active) {
+  if (waveInterval) clearInterval(waveInterval);
+  if (active) {
+    waveInterval = setInterval(() => {
+      document.querySelectorAll('.wave-bar').forEach(b => b.style.height = (8+Math.random()*85)+'%');
+    }, 80);
+  } else {
+    document.querySelectorAll('.wave-bar').forEach(b => b.style.height = '8%');
+  }
+}
+
+async function processCommand(text) {
+  document.getElementById('transcript').textContent = `"${text}"`;
+  document.getElementById('orb-status').textContent = 'PROCESSING...';
+  document.getElementById('orb').textContent = '⚡';
+  document.getElementById('response-card').style.display = 'none';
+
+  try {
+    const res = await AXON.chat('voice', [{role:'user', content: text}]);
+    document.getElementById('response-text').innerHTML = res.response.replace(/\n/g,'<br/>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+    document.getElementById('response-card').style.display = 'block';
+    showToast(`Voice Copilot · ${res.latency_ms}ms`, 'ok');
+  } catch(e) {
+    document.getElementById('response-text').textContent = '⚠️ Backend offline — start it with ./start.sh';
+    document.getElementById('response-card').style.display = 'block';
+    showToast('Backend offline', 'err');
+  }
+  document.getElementById('orb-status').textContent = 'CLICK TO SPEAK';
+  document.getElementById('orb').textContent = '🎙️';
+}
+
+document.getElementById('orb').onclick = () => {
+  if (listening) return;
+  listening = true;
+  document.getElementById('orb').classList.add('listening');
+  document.getElementById('orb').textContent = '🔴';
+  document.getElementById('orb-status').textContent = 'LISTENING...';
+  document.getElementById('transcript').textContent = 'Listening — speak your command';
+  setWave(true);
+
+  setTimeout(() => {
+    listening = false;
+    document.getElementById('orb').classList.remove('listening');
+    setWave(false);
+    const sample = "Schedule a product review meeting tomorrow at 3pm and notify the team";
+    processCommand(sample);
+  }, 2800);
+};
+
+document.querySelectorAll('.quick-cmd').forEach(cmd => {
+  cmd.onclick = () => processCommand(cmd.dataset.cmd);
+});
+</script>
+<script>document.addEventListener('DOMContentLoaded', function() { injectNav('voice_copilot'); });</script>
+</body>
+</html>

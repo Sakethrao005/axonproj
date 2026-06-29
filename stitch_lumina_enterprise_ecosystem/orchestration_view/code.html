@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | Orchestration</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="../axon-theme.css" rel="stylesheet"/>
+<style>
+.route-row{display:grid;grid-template-columns:1.4fr 1.2fr 0.8fr 0.8fr;gap:8px;padding:11px 0;border-bottom:1px solid var(--rule);align-items:center;}
+.route-row:last-child{border-bottom:none;}
+.route-header{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.mem-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--rule);}
+.mem-row:last-child{border-bottom:none;}
+</style>
+</head>
+<script src="../auth/axon-config.js"></script>
+<script src="../auth/axon-auth-guard.js"></script>
+<body>
+
+<div class="ax-shell">
+  <aside class="ax-sidebar">
+    <div class="ax-sidebar-logo">AXON</div>
+    <div class="ax-sidebar-section">Overview</div>
+    <a class="ax-nav-item" href="../command_center/code.html"><span class="ax-nav-icon">◈</span>Command Center</a>
+    <a class="ax-nav-item active" href="../orchestration_view/code.html"><span class="ax-nav-icon">◌</span>Orchestration</a>
+    <a class="ax-nav-item" href="../system_logs/code.html"><span class="ax-nav-icon">▸</span>System Logs</a>
+    <div class="ax-sidebar-section" style="margin-top:20px;">Agents</div>
+    <a class="ax-nav-item" href="../agent_chat/code.html"><span class="ax-nav-icon">◎</span>Agent Chat</a>
+    <a class="ax-nav-item" href="../agent_chat/code.html" style="padding-left:48px;font-size:11.5px;"><span style="color:var(--gold);">+7</span> Specialists</a>
+    <a class="ax-nav-item" href="../knowledge_base/code.html"><span class="ax-nav-icon">◉</span>Knowledge Base</a>
+    <a class="ax-nav-item" href="../voice_copilot/code.html"><span class="ax-nav-icon">◈</span>Voice Copilot</a>
+    <a class="ax-nav-item" href="../workflow_engine/code.html"><span class="ax-nav-icon">◆</span>Workflow Engine</a>
+    <a class="ax-nav-item" href="../executive_assistant/code.html"><span class="ax-nav-icon">◇</span>Exec Assistant</a>
+    <a class="ax-nav-item" href="../ai_receptionist/code.html"><span class="ax-nav-icon">○</span>AI Receptionist</a>
+    <a class="ax-nav-item" href="../productivity_suite/code.html"><span class="ax-nav-icon">▷</span>Productivity</a>
+        <div class="ax-sidebar-section" style="margin-top:20px;">Specialists</div>
+    <a class="ax-nav-item" href="../data_analyst/code.html"><span class="ax-nav-icon">📊</span>Data Analyst</a>
+    <a class="ax-nav-item" href="../compliance_risk/code.html"><span class="ax-nav-icon">🛡️</span>Compliance</a>
+    <a class="ax-nav-item" href="../sales_crm/code.html"><span class="ax-nav-icon">🎯</span>Sales & CRM</a>
+    <a class="ax-nav-item" href="../it_support/code.html"><span class="ax-nav-icon">🧑‍💻</span>IT Support</a>
+    <a class="ax-nav-item" href="../hr_onboarding/code.html"><span class="ax-nav-icon">🎓</span>HR & Onboarding</a>
+    <a class="ax-nav-item" href="../translator/code.html"><span class="ax-nav-icon">🌐</span>Translator</a>
+    <a class="ax-nav-item" href="../finance_forecasting/code.html"><span class="ax-nav-icon">📈</span>Finance</a>
+    <div class="ax-sidebar-footer">
+      <span class="ax-pulse" style="background:var(--green);"></span>
+      ALL SYSTEMS OPERATIONAL
+    </div>
+  </aside>
+
+  <main class="ax-main">
+    <div class="ax-header">
+      <div>
+        <div class="ax-header-title">Orchestration</div>
+        <div class="ax-header-sub">Routing, memory & coordination layer</div>
+      </div>
+      <a href="../axon_ai_real_time_global_intelligence/code.html" class="ax-btn ax-btn-ghost">← HOME</a>
+    </div>
+
+    <div class="ax-content">
+
+      <div class="ax-grid-4" style="margin-bottom:20px;">
+        <div class="ax-metric blue"><div class="ax-metric-label">Requests Routed</div><div class="ax-metric-value" id="m-routed">47,291</div></div>
+        <div class="ax-metric green"><div class="ax-metric-label">Avg Route Time</div><div class="ax-metric-value">8ms</div></div>
+        <div class="ax-metric gold"><div class="ax-metric-label">Cache Hit Rate</div><div class="ax-metric-value">84%</div></div>
+        <div class="ax-metric violet"><div class="ax-metric-label">Active Workflows</div><div class="ax-metric-value">12</div></div>
+      </div>
+
+      <div class="ax-card" style="margin-bottom:20px;">
+        <div class="ax-card-header"><span class="ax-card-title">Routing Table</span></div>
+        <div class="ax-card-body">
+          <div class="route-row route-header">
+            <span>Intent</span><span>Agent</span><span>Confidence</span><span>Avg Latency</span>
+          </div>
+          <div id="routing-rows"></div>
+        </div>
+      </div>
+
+      <div class="ax-card">
+        <div class="ax-card-header"><span class="ax-card-title">Memory Manager</span></div>
+        <div class="ax-card-body">
+          <div class="ax-grid-2">
+            <div>
+              <div class="f-mono" style="font-size:10px;color:var(--muted);letter-spacing:0.15em;margin-bottom:10px;text-transform:uppercase;">Short-term Memory</div>
+              <div class="mem-row"><span style="font-size:12px;color:var(--ink2);">Active Sessions</span><span class="f-mono" style="font-size:12px;color:var(--accent);font-weight:600;">47</span></div>
+              <div class="mem-row"><span style="font-size:12px;color:var(--ink2);">Context Windows</span><span class="f-mono" style="font-size:12px;color:var(--green);font-weight:600;">47 × 8K</span></div>
+              <div class="mem-row"><span style="font-size:12px;color:var(--ink2);">Avg Tokens Used</span><span class="f-mono" style="font-size:12px;color:var(--gold);font-weight:600;">6,841</span></div>
+            </div>
+            <div>
+              <div class="f-mono" style="font-size:10px;color:var(--muted);letter-spacing:0.15em;margin-bottom:10px;text-transform:uppercase;">Long-term Memory</div>
+              <div class="mem-row"><span style="font-size:12px;color:var(--ink2);">Episodic Store</span><span class="f-mono" style="font-size:12px;color:var(--violet);font-weight:600;">18.4M events</span></div>
+              <div class="mem-row"><span style="font-size:12px;color:var(--ink2);">Semantic Index</span><span class="f-mono" style="font-size:12px;color:var(--accent);font-weight:600;">312K chunks</span></div>
+              <div class="mem-row"><span style="font-size:12px;color:var(--ink2);">Last Snapshot</span><span class="f-mono" style="font-size:12px;color:var(--green);font-weight:600;">2 mins ago</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../axon-config.js"></script>
+<script src="../axon-api.js"></script>
+<script>
+const CONF_COLOR = c => parseInt(c)>=97 ? 'var(--green)' : parseInt(c)>=94 ? 'var(--gold)' : 'var(--red)';
+
+async function loadRouting() {
+  try {
+    const data = await AXON.routingTable();
+    countUp(document.getElementById('m-routed'), data.requests_routed);
+
+    const rows = document.getElementById('routing-rows');
+    rows.innerHTML = '';
+    data.routes.forEach(r => {
+      rows.innerHTML += `<div class="route-row">
+        <span class="f-mono" style="font-size:11.5px;color:var(--ink2);">${r.intent}</span>
+        <span style="font-size:13px;">${r.agent}</span>
+        <span class="f-mono" style="font-size:12px;font-weight:600;color:${CONF_COLOR(r.confidence)};">${r.confidence}</span>
+        <span class="f-mono" style="font-size:11px;color:var(--muted);">${r.latency}</span>
+      </div>`;
+    });
+  } catch(e) {
+    document.getElementById('routing-rows').innerHTML = '<div class="f-mono" style="font-size:11px;color:var(--red);padding:12px 0;">⚠️ Backend offline</div>';
+  }
+}
+
+loadRouting();
+setInterval(loadRouting, 8000);
+</script>
+<script>document.addEventListener('DOMContentLoaded', function() { injectNav('orchestration_view'); });</script>
+</body>
+</html>

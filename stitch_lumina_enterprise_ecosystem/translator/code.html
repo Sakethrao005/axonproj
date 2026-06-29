@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | Translator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="../axon-theme.css" rel="stylesheet"/>
+</head>
+<script src="../auth/axon-config.js"></script>
+<script src="../auth/axon-auth-guard.js"></script>
+<body>
+<div class="ax-shell">
+  <aside class="ax-sidebar">
+    <div class="ax-sidebar-logo">AXON</div>
+    <div class="ax-sidebar-section">Overview</div>
+    <a class="ax-nav-item" href="../command_center/code.html"><span class="ax-nav-icon">◈</span>Command Center</a>
+    <a class="ax-nav-item" href="../orchestration_view/code.html"><span class="ax-nav-icon">◌</span>Orchestration</a>
+    <a class="ax-nav-item" href="../system_logs/code.html"><span class="ax-nav-icon">▸</span>System Logs</a>
+    <div class="ax-sidebar-section" style="margin-top:20px;">Core Agents</div>
+    <a class="ax-nav-item" href="../agent_chat/code.html"><span class="ax-nav-icon">◎</span>Agent Chat</a>
+    <a class="ax-nav-item" href="../knowledge_base/code.html"><span class="ax-nav-icon">◉</span>Knowledge Base</a>
+    <a class="ax-nav-item" href="../voice_copilot/code.html"><span class="ax-nav-icon">◈</span>Voice Copilot</a>
+    <a class="ax-nav-item" href="../workflow_engine/code.html"><span class="ax-nav-icon">◆</span>Workflow Engine</a>
+    <a class="ax-nav-item" href="../executive_assistant/code.html"><span class="ax-nav-icon">◇</span>Exec Assistant</a>
+    <a class="ax-nav-item" href="../ai_receptionist/code.html"><span class="ax-nav-icon">○</span>AI Receptionist</a>
+    <a class="ax-nav-item" href="../productivity_suite/code.html"><span class="ax-nav-icon">▷</span>Productivity</a>
+    <div class="ax-sidebar-section" style="margin-top:20px;">Specialists</div>
+    <a class="ax-nav-item " href="../data_analyst/code.html"><span class="ax-nav-icon">📊</span>Data Analyst</a>
+    <a class="ax-nav-item " href="../compliance_risk/code.html"><span class="ax-nav-icon">🛡️</span>Compliance</a>
+    <a class="ax-nav-item " href="../sales_crm/code.html"><span class="ax-nav-icon">🎯</span>Sales & CRM</a>
+    <a class="ax-nav-item " href="../it_support/code.html"><span class="ax-nav-icon">🧑‍💻</span>IT Support</a>
+    <a class="ax-nav-item " href="../hr_onboarding/code.html"><span class="ax-nav-icon">🎓</span>HR & Onboarding</a>
+    <a class="ax-nav-item active" href="../translator/code.html"><span class="ax-nav-icon">🌐</span>Translator</a>
+    <a class="ax-nav-item " href="../finance_forecasting/code.html"><span class="ax-nav-icon">📈</span>Finance</a>
+    <div class="ax-sidebar-footer"><span class="ax-pulse" style="background:var(--green);"></span>ALL SYSTEMS OPERATIONAL</div>
+  </aside>
+  <main class="ax-main">
+    <div class="ax-header">
+      <div>
+        <div class="ax-header-title">Translator</div>
+        <div class="ax-header-sub">Multilingual translation · Localization · 12+ languages</div>
+      </div>
+      <a href="../axon_ai_real_time_global_intelligence/code.html" class="ax-btn ax-btn-ghost">← HOME</a>
+    </div>
+    <div class="ax-content">
+<div class="ax-grid-4" style="margin-bottom:20px;">
+  <div class="ax-metric blue"><div class="ax-metric-label">Languages</div><div class="ax-metric-value">12+</div><div class="ax-metric-sub">Supported</div></div>
+  <div class="ax-metric green"><div class="ax-metric-label">Translated Today</div><div class="ax-metric-value">284</div><div class="ax-metric-sub">Documents</div></div>
+  <div class="ax-metric gold"><div class="ax-metric-label">Avg Accuracy</div><div class="ax-metric-value">98.4%</div><div class="ax-metric-sub">Human-verified</div></div>
+  <div class="ax-metric violet"><div class="ax-metric-label">Latency</div><div class="ax-metric-value">140ms</div><div class="ax-metric-sub">Per request</div></div>
+</div>
+<div class="ax-grid-2" style="margin-bottom:20px;">
+  <div class="ax-card">
+    <div class="ax-card-header"><span class="ax-card-title">Translate</span><span class="ax-badge green">12+ LANGUAGES</span></div>
+    <div class="ax-card-body" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="ax-grid-2" style="gap:10px;">
+        <div>
+          <div class="f-mono" style="font-size:9px;color:var(--muted);margin-bottom:6px;">FROM</div>
+          <select class="ax-input" id="lang-from"><option>English</option><option>Hindi</option><option>Spanish</option><option>French</option><option>German</option><option>Japanese</option><option>Mandarin</option><option>Arabic</option><option>Portuguese</option></select>
+        </div>
+        <div>
+          <div class="f-mono" style="font-size:9px;color:var(--muted);margin-bottom:6px;">TO</div>
+          <select class="ax-input" id="lang-to"><option>Hindi</option><option>English</option><option>Spanish</option><option>French</option><option>German</option><option>Japanese</option><option>Mandarin</option><option>Arabic</option><option>Portuguese</option></select>
+        </div>
+      </div>
+      <textarea class="ax-textarea" id="trans-input" rows="4" placeholder="Enter text to translate...">Hello team, please review the quarterly report and share your feedback by Friday.</textarea>
+      <button class="ax-btn ax-btn-primary" id="trans-btn">TRANSLATE →</button>
+      <div id="trans-output" style="display:none;padding:14px;background:var(--bg);border:1px solid var(--rule);font-size:13px;line-height:1.7;"></div>
+    </div>
+  </div>
+  <div class="ax-card">
+    <div class="ax-card-header"><span class="ax-card-title">Supported Languages</span></div>
+    <div class="ax-card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="padding:8px;border:1px solid var(--rule);font-size:12px;">🇮🇳 Hindi</div>
+        <div style="padding:8px;border:1px solid var(--rule);font-size:12px;">🇪🇸 Spanish</div>
+        <div style="padding:8px;border:1px solid var(--rule);font-size:12px;">🇨🇳 Mandarin</div>
+        <div style="padding:8px;border:1px solid var(--rule);font-size:12px;">🇯🇵 Japanese</div>
+        <div style="padding:8px;border:1px solid var(--rule);font-size:12px;">🇫🇷 French</div>
+        <div style="padding:8px;border:1px solid var(--rule);font-size:12px;">🇩🇪 German</div>
+        <div style="padding:8px;border:1px solid var(--rule);font-size:12px;">🇸🇦 Arabic</div>
+        <div style="padding:8px;border:1px solid var(--rule);font-size:12px;">🇧🇷 Portuguese</div>
+        <div style="padding:8px;border:1px solid var(--rule);font-size:12px;">🇰🇷 Korean</div>
+        <div style="padding:8px;border:1px solid var(--rule);font-size:12px;">🇮🇹 Italian</div>
+        <div style="padding:8px;border:1px solid var(--rule);font-size:12px;">🇷🇺 Russian</div>
+        <div style="padding:8px;border:1px solid var(--rule);font-size:12px;">🇸🇪 Swedish</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById("trans-btn").onclick = async () => {
+  const from = document.getElementById("lang-from").value;
+  const to = document.getElementById("lang-to").value;
+  const text = document.getElementById("trans-input").value;
+  const out = document.getElementById("trans-output");
+  out.style.display="block";
+  out.innerHTML="<em>Translating...</em>";
+  try {
+    const res = await AXON.chat("translator",[{role:"user",content:`Translate the following from ${from} to ${to}:\n\n${text}`}]);
+    out.innerHTML = res.response.replace(/\n/g,"<br>");
+    showToast("Translation complete", "ok");
+  } catch(e) { out.innerHTML="⚠️ Backend offline"; showToast("Backend offline","err"); }
+};
+</script>
+    </div>
+  </main>
+</div>
+<script src="../axon-config.js"></script>
+<script src="../axon-api.js"></script>
+<script>
+async function askAgent(agentId, inputId, msgsId) {
+  const inp = document.getElementById(inputId);
+  const msgs = document.getElementById(msgsId);
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  msgs.innerHTML += `<div style="padding:10px 14px;margin-bottom:8px;background:rgba(27,58,107,0.05);border-left:2px solid var(--accent);font-size:12.5px;"><div class="f-mono" style="font-size:9px;color:var(--muted);margin-bottom:4px;">YOU</div>${q}</div>`;
+  const tid = 'thinking-' + Date.now();
+  msgs.innerHTML += `<div id="${tid}" style="padding:10px 14px;margin-bottom:8px;background:var(--bg2);border:1px solid var(--rule);font-size:12.5px;"><div class="f-mono" style="font-size:9px;color:var(--gold);margin-bottom:4px;">AGENT</div><em>Thinking...</em></div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+  try {
+    const res = await AXON.chat(agentId, [{role:'user',content:q}]);
+    const el = document.getElementById(tid);
+    if(el) el.innerHTML = `<div class="f-mono" style="font-size:9px;color:var(--gold);margin-bottom:4px;">AGENT · ${res.latency_ms}ms</div>${res.response.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}`;
+    showToast('Response ready', 'ok');
+  } catch(e) {
+    const el = document.getElementById(tid);
+    if(el) el.innerHTML = '<div class="f-mono" style="font-size:9px;color:var(--red);">⚠️ Backend offline — run start.sh</div>';
+    showToast('Backend offline', 'err');
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+</script>
+<script>document.addEventListener('DOMContentLoaded', () => injectNav('translator'));</script>
+</body>
+</html>

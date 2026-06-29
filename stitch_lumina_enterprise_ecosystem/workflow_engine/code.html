@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | Workflow Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="../axon-theme.css" rel="stylesheet"/>
+<style>
+.wf-node{position:absolute;background:var(--bg2);border:1px solid var(--rule);padding:10px 13px;min-width:110px;transition:all 0.4s;border-radius:2px;}
+.wf-node.running{border-color:var(--accent);box-shadow:0 0 0 2px rgba(27,58,107,0.1);}
+.wf-node.complete{border-color:var(--green);background:rgba(45,106,79,0.04);}
+.wf-node.failed{border-color:var(--red);}
+.wf-canvas{position:relative;height:260px;background:var(--bg);background-image:radial-gradient(circle,var(--rule) 1px,transparent 1px);background-size:24px 24px;border:1px solid var(--rule);overflow:hidden;}
+.template-card{padding:12px 16px;border:1px solid var(--rule);margin-bottom:8px;cursor:pointer;transition:all 0.2s;}
+.template-card:hover{border-color:var(--accent);background:rgba(27,58,107,0.02);}
+.template-card.selected{border-color:var(--accent);background:rgba(27,58,107,0.04);}
+.hist-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule);font-size:12px;}
+.hist-item:last-child{border-bottom:none;}
+</style>
+</head>
+<script src="../auth/axon-config.js"></script>
+<script src="../auth/axon-auth-guard.js"></script>
+<body>
+<div class="ax-shell">
+  <aside class="ax-sidebar">
+    <div class="ax-sidebar-logo">AXON</div>
+    <div class="ax-sidebar-section">Overview</div>
+    <a class="ax-nav-item" href="../command_center/code.html"><span class="ax-nav-icon">◈</span>Command Center</a>
+    <a class="ax-nav-item" href="../orchestration_view/code.html"><span class="ax-nav-icon">◌</span>Orchestration</a>
+    <a class="ax-nav-item" href="../system_logs/code.html"><span class="ax-nav-icon">▸</span>System Logs</a>
+    <div class="ax-sidebar-section" style="margin-top:16px;">Core Agents</div>
+    <a class="ax-nav-item" href="../agent_chat/code.html"><span class="ax-nav-icon">◎</span>Agent Chat</a>
+    <a class="ax-nav-item" href="../knowledge_base/code.html"><span class="ax-nav-icon">◉</span>Knowledge Base</a>
+    <a class="ax-nav-item" href="../voice_copilot/code.html"><span class="ax-nav-icon">◈</span>Voice Copilot</a>
+    <a class="ax-nav-item active" href="../workflow_engine/code.html"><span class="ax-nav-icon">◆</span>Workflow Engine</a>
+    <a class="ax-nav-item" href="../executive_assistant/code.html"><span class="ax-nav-icon">◇</span>Exec Assistant</a>
+    <a class="ax-nav-item" href="../ai_receptionist/code.html"><span class="ax-nav-icon">○</span>AI Receptionist</a>
+    <a class="ax-nav-item" href="../productivity_suite/code.html"><span class="ax-nav-icon">▷</span>Productivity</a>
+    <div class="ax-sidebar-section" style="margin-top:16px;">Specialists</div>
+    <a class="ax-nav-item" href="../data_analyst/code.html"><span class="ax-nav-icon">📊</span>Data Analyst</a>
+    <a class="ax-nav-item" href="../compliance_risk/code.html"><span class="ax-nav-icon">🛡️</span>Compliance</a>
+    <a class="ax-nav-item" href="../sales_crm/code.html"><span class="ax-nav-icon">🎯</span>Sales & CRM</a>
+    <a class="ax-nav-item" href="../it_support/code.html"><span class="ax-nav-icon">🧑‍💻</span>IT Support</a>
+    <a class="ax-nav-item" href="../hr_onboarding/code.html"><span class="ax-nav-icon">🎓</span>HR & Onboarding</a>
+    <a class="ax-nav-item" href="../translator/code.html"><span class="ax-nav-icon">🌐</span>Translator</a>
+    <a class="ax-nav-item" href="../finance_forecasting/code.html"><span class="ax-nav-icon">📈</span>Finance</a>
+    <div class="ax-sidebar-footer"><span class="ax-pulse" style="background:var(--green);"></span>ALL SYSTEMS OPERATIONAL</div>
+  </aside>
+
+  <main class="ax-main">
+    <div class="ax-header">
+      <div><div class="ax-header-title">Workflow Engine</div><div class="ax-header-sub">Real execution · Live progress · Persistent history</div></div>
+      <a href="../axon_ai_real_time_global_intelligence/code.html" class="ax-btn ax-btn-ghost">← HOME</a>
+    </div>
+
+    <div class="ax-content">
+      <!-- Active workflow -->
+      <div class="ax-card" style="margin-bottom:20px;">
+        <div class="ax-card-header">
+          <span class="ax-card-title" id="wf-title">Select a workflow below</span>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <span class="ax-badge muted" id="wf-badge">IDLE</span>
+            <span class="f-mono" style="font-size:10px;color:var(--muted);" id="wf-id"></span>
+            <button class="ax-btn ax-btn-primary" id="run-btn" style="padding:7px 18px;">▶ RUN</button>
+          </div>
+        </div>
+        <div class="ax-card-body">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span class="f-mono" style="font-size:9px;color:var(--muted);letter-spacing:0.15em;">PROGRESS</span>
+            <span class="f-mono" style="font-size:9px;color:var(--accent);" id="pct">0%</span>
+          </div>
+          <div class="ax-progress" style="margin-bottom:16px;"><div class="ax-progress-fill" id="prog-fill" style="width:0%;transition:width 0.5s ease;"></div></div>
+          <div class="wf-canvas" id="wf-canvas"></div>
+        </div>
+      </div>
+
+      <div class="ax-grid-3">
+        <!-- Templates -->
+        <div class="ax-card">
+          <div class="ax-card-header"><span class="ax-card-title">Templates</span></div>
+          <div class="ax-card-body">
+            <div class="template-card selected" data-wf="employee_onboarding">
+              <div style="font-size:13px;font-weight:600;">👤 Employee Onboarding</div>
+              <div style="font-size:11px;color:var(--muted);">7 steps · HR + IT + Slack</div>
+            </div>
+            <div class="template-card" data-wf="invoice_processing">
+              <div style="font-size:13px;font-weight:600;">📄 Invoice Processing</div>
+              <div style="font-size:11px;color:var(--muted);">6 steps · OCR + SAP + Email</div>
+            </div>
+            <div class="template-card" data-wf="client_offboarding">
+              <div style="font-size:13px;font-weight:600;">🔒 Client Offboarding</div>
+              <div style="font-size:11px;color:var(--muted);">5 steps · CRM + IAM + Stripe</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live step log -->
+        <div class="ax-card">
+          <div class="ax-card-header"><span class="ax-card-title">Step Log</span></div>
+          <div class="ax-card-body" id="step-log" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;max-height:220px;overflow-y:auto;">
+            <div style="color:var(--muted);">Run a workflow to see live step logs</div>
+          </div>
+        </div>
+
+        <!-- History -->
+        <div class="ax-card">
+          <div class="ax-card-header"><span class="ax-card-title">Run History</span></div>
+          <div class="ax-card-body" id="wf-history">
+            <div class="f-mono" style="font-size:10px;color:var(--muted);text-align:center;padding:16px 0;">Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../axon-config.js"></script>
+<script src="../axon-api.js"></script>
+<script>
+const ICONS = {'Create HR Profile':'👤','Provision Email':'📧','Setup Permissions':'🔐','Order Equipment':'💻','Send Welcome Pack':'📦','Schedule Orientation':'📅','Notify Manager':'💬','Extract Invoice Data':'📄','Validate Vendor':'✅','Check Budget':'💰','Route for Approval':'🔀','Post to Ledger':'📊','Notify Vendor':'✉️','Export Client Data':'📤','Archive Records':'🗄️','Revoke Access':'🔒','Final Billing':'💳','Send Summary':'📋'};
+const POSITIONS = [[16,90],[140,30],[140,160],[264,90],[388,30],[388,160],[512,90]];
+
+let currentWF = 'employee_onboarding';
+let pollInterval = null;
+let activeWFId = null;
+
+function renderCanvas(steps) {
+  const canvas = document.getElementById('wf-canvas');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
+  canvas.innerHTML=''; canvas.appendChild(svg);
+
+  steps.forEach((step,i) => {
+    const pos = POSITIONS[i] || [16+i*124,90];
+    if(i>0) {
+      const prev = POSITIONS[i-1]||[16+(i-1)*124,90];
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',prev[0]+56); line.setAttribute('y1',prev[1]+26);
+      line.setAttribute('x2',pos[0]); line.setAttribute('y2',pos[1]+26);
+      line.setAttribute('stroke',step.status==='complete'?'var(--green)':'var(--rule)');
+      line.setAttribute('stroke-width','1.5'); line.setAttribute('stroke-dasharray',step.status==='complete'?'0':'4 3');
+      svg.appendChild(line);
+    }
+    const node = document.createElement('div');
+    node.className='wf-node '+step.status;
+    node.style.left=pos[0]+'px'; node.style.top=pos[1]+'px';
+    const sColor = step.status==='complete'?'var(--green)':step.status==='running'?'var(--accent)':'var(--muted)';
+    node.innerHTML=`<div style="font-size:16px;margin-bottom:3px;">${ICONS[step.title]||'⚙️'}</div>
+      <div style="font-size:11px;font-weight:600;margin-bottom:1px;">${step.title}</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:8.5px;color:var(--dim);">${step.tool}</div>
+      <div style="display:flex;align-items:center;gap:4px;margin-top:5px;font-family:'JetBrains Mono',monospace;font-size:8.5px;">
+        <span style="color:${sColor};">●</span><span style="color:var(--muted);">${step.status}${step.ms?` · ${step.ms}ms`:''}</span>
+      </div>`;
+    canvas.appendChild(node);
+  });
+}
+
+async function loadHistory() {
+  try {
+    const hist = await AXON.workflowHistory();
+    const box = document.getElementById('wf-history');
+    if(!hist.length){box.innerHTML='<div class="f-mono" style="font-size:10px;color:var(--muted);text-align:center;padding:16px 0;">No runs yet</div>';return;}
+    box.innerHTML='';
+    hist.slice(0,8).forEach(w=>{
+      const sta={'complete':'green','running':'blue','failed':'red','queued':'muted'};
+      box.innerHTML+=`<div class="hist-item"><div><div style="font-weight:600;">${w.name}</div><div class="f-mono" style="font-size:9px;color:var(--dim);">${w.workflow_id}</div></div><div style="text-align:right;"><span class="ax-badge ${sta[w.status]||'muted'}">${w.status}</span><div class="f-mono" style="font-size:8.5px;color:var(--dim);margin-top:2px;">${new Date(w.started_at).toLocaleDateString()}</div></div></div>`;
+    });
+  } catch { document.getElementById('wf-history').innerHTML='<div class="f-mono" style="font-size:10px;color:var(--red);text-align:center;padding:16px 0;">Backend offline</div>'; }
+}
+
+function appendStepLog(msg, color='var(--muted)') {
+  const log = document.getElementById('step-log');
+  const line = document.createElement('div');
+  line.style.cssText=`color:${color};padding:2px 0;border-bottom:1px solid rgba(201,184,154,0.08);`;
+  line.textContent = new Date().toLocaleTimeString()+' — '+msg;
+  log.prepend(line);
+}
+
+document.querySelectorAll('.template-card').forEach(card=>{
+  card.onclick=()=>{
+    document.querySelectorAll('.template-card').forEach(c=>c.classList.remove('selected'));
+    card.classList.add('selected');
+    currentWF=card.dataset.wf;
+    document.getElementById('wf-canvas').innerHTML='';
+    document.getElementById('wf-title').textContent='Select a workflow below';
+  };
+});
+
+document.getElementById('run-btn').onclick = async () => {
+  const btn = document.getElementById('run-btn');
+  btn.textContent='STARTING...'; btn.style.opacity='0.6';
+  document.getElementById('step-log').innerHTML='';
+  appendStepLog(`Initiating ${currentWF.replace(/_/g,' ')}...`,'var(--accent)');
+
+  try {
+    const res = await AXON.runWorkflow(currentWF,{initiated_by:'dashboard'});
+    activeWFId = res.workflow_id;
+    document.getElementById('wf-title').textContent='Workflow: '+res.name;
+    document.getElementById('wf-id').textContent=res.workflow_id;
+    document.getElementById('wf-badge').textContent='RUNNING';
+    document.getElementById('wf-badge').className='ax-badge blue';
+    renderCanvas(res.steps);
+    btn.textContent='▶ RUN'; btn.style.opacity='1';
+    showToast(res.workflow_id+' started','ok');
+    appendStepLog('Workflow started — '+res.workflow_id,'var(--green)');
+
+    // Poll for real progress from DB
+    if(pollInterval) clearInterval(pollInterval);
+    pollInterval = setInterval(async()=>{
+      try {
+        const status = await AXON.workflowStatus(activeWFId);
+        document.getElementById('prog-fill').style.width=status.progress+'%';
+        document.getElementById('pct').textContent=status.progress+'%';
+        renderCanvas(status.steps);
+
+        // Log completed steps
+        status.steps.filter(s=>s.status==='complete'&&s.ms).forEach(s=>{
+          appendStepLog(`✅ ${s.title} [${s.tool}] — ${s.ms}ms`,'var(--green)');
+        });
+
+        if(status.status==='complete') {
+          clearInterval(pollInterval);
+          document.getElementById('wf-badge').textContent='COMPLETE';
+          document.getElementById('wf-badge').className='ax-badge green';
+          appendStepLog('✅ Workflow complete!','var(--green)');
+          showToast('Workflow complete ✓','ok');
+          loadHistory();
+        }
+        if(status.status==='failed') {
+          clearInterval(pollInterval);
+          document.getElementById('wf-badge').textContent='FAILED';
+          document.getElementById('wf-badge').className='ax-badge red';
+          appendStepLog('❌ Workflow failed','var(--red)');
+        }
+      } catch {}
+    }, 1500);
+
+  } catch {
+    btn.textContent='▶ RUN'; btn.style.opacity='1';
+    showToast('Backend offline — run ./start.sh','err');
+    appendStepLog('⚠️ Backend offline','var(--red)');
+  }
+};
+
+loadHistory();
+// Show demo canvas
+renderCanvas([
+  {title:'Create HR Profile',tool:'WORKDAY_API',status:'queued',ms:null},
+  {title:'Provision Email',tool:'AZURE_AD',status:'queued',ms:null},
+  {title:'Setup Permissions',tool:'IAM_SERVICE',status:'queued',ms:null},
+  {title:'Order Equipment',tool:'ASSET_MGMT',status:'queued',ms:null},
+  {title:'Send Welcome Pack',tool:'SENDGRID',status:'queued',ms:null},
+  {title:'Schedule Orientation',tool:'GCAL_API',status:'queued',ms:null},
+  {title:'Notify Manager',tool:'SLACK_API',status:'queued',ms:null},
+]);
+</script>
+<script>document.addEventListener('DOMContentLoaded',()=>injectNav('workflow_engine'));</script>
+</body>
+</html>

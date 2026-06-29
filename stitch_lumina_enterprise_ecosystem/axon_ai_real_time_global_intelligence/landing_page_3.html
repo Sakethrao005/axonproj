@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | Enterprise Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700;1,900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#F5F0E8;--bg2:#EDE8DC;--bg3:#E4DDD0;
+  --ink:#0D0C0A;--ink2:#2A2A2A;--muted:#6B6355;--dim:#9B9080;
+  --rule:#C9B89A;--rule2:rgba(201,184,154,0.3);
+  --accent:#1B3A6B;--red:#E8402A;--gold:#C9960C;--green:#2D6A4F;
+}
+html,body{background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;overflow-x:hidden;scroll-behavior:smooth;}
+::-webkit-scrollbar{width:2px;}::-webkit-scrollbar-thumb{background:var(--rule);}
+
+/* GRAIN */
+body::after{content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size:256px 256px;opacity:0.04;pointer-events:none;z-index:9999;animation:grain 0.6s steps(2) infinite;}
+@keyframes grain{0%,100%{transform:translate(0,0)}25%{transform:translate(-1%,-2%)}75%{transform:translate(2%,1%)}}
+
+/* FONTS */
+.f-display{font-family:'Playfair Display',serif;}
+.f-mono{font-family:'JetBrains Mono',monospace;}
+
+/* ── ENTRY SCREEN ─────────────────────────────────────── */
+#entry{
+  position:fixed;inset:0;z-index:2000;background:#0F1E38;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  overflow:hidden;cursor:pointer;
+}
+#entry-logo{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(80px,14vw,180px);line-height:0.9;
+  letter-spacing:-0.04em;color:#F5F0E8;
+  opacity:0;transform:translateY(30px);
+  transition:all 1.2s cubic-bezier(0.16,1,0.3,1);
+  text-shadow:0 0 80px rgba(27,58,107,0.4),0 0 160px rgba(27,58,107,0.15);
+}
+#entry-logo.show{
+  animation:logoBreath 4s ease-in-out 1.5s infinite;
+}
+@keyframes logoBreath{
+  0%,100%{text-shadow:0 0 80px rgba(27,58,107,0.4),0 0 160px rgba(27,58,107,0.15);}
+  50%{text-shadow:0 0 120px rgba(27,58,107,0.6),0 0 200px rgba(27,58,107,0.25),0 0 40px rgba(232,64,42,0.1);}
+}
+#entry-logo.show{opacity:1;transform:translateY(0);}
+#entry-sub{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  letter-spacing:0.25em;color:rgba(245,240,232,0.35);
+  margin-top:28px;text-transform:uppercase;
+  opacity:0;transition:all 1s 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+#entry-sub.show{opacity:1;}
+#entry-rule{width:0;height:1px;background:rgba(245,240,232,0.15);margin:32px auto;transition:width 1.2s 0.2s ease;}
+#entry-rule.show{width:200px;}
+#entry-cta{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:0.3em;color:rgba(245,240,232,0.4);
+  opacity:0;transition:all 0.6s 1s ease;cursor:pointer;
+  background:none;border:none;
+}
+#entry-cta.show{opacity:1;}
+#entry-cta:hover{color:var(--bg);}
+/* Scanning line on entry */
+#entry-scan{
+  position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(27,58,107,0.6),transparent);
+  animation:scan 2s ease-in-out infinite;opacity:0;
+}
+@keyframes scan{0%{top:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
+
+/* ── NAV ──────────────────────────────────────────────── */
+#nav{
+  position:fixed;top:0;width:100%;z-index:100;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:18px 64px;
+  background:rgba(245,240,232,0);
+  backdrop-filter:blur(0px);
+  border-bottom:1px solid transparent;
+  transition:all 0.4s;
+}
+#nav.scrolled{background:rgba(245,240,232,0.95);backdrop-filter:blur(16px);border-bottom-color:var(--rule2);}
+.nav-logo{font-family:'Playfair Display',serif;font-style:italic;font-size:21px;color:var(--ink);letter-spacing:-0.02em;text-decoration:none;}
+.nav-links{display:flex;gap:40px;align-items:center;}
+.nav-link{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.14em;color:var(--muted);text-decoration:none;transition:color 0.2s;position:relative;}
+.nav-link::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--accent);transition:width 0.3s;}
+.nav-link:hover{color:var(--ink);}
+.nav-link:hover::after{width:100%;}
+.nav-cta{
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;
+  letter-spacing:0.14em;color:var(--bg);background:var(--accent);
+  padding:9px 20px;text-decoration:none;transition:all 0.22s;
+  border:1px solid var(--accent);
+}
+.nav-cta:hover{background:transparent;color:var(--accent);}
+
+/* ── HERO ─────────────────────────────────────────────── */
+#hero{
+  min-height:100vh;display:grid;grid-template-columns:1fr 1fr;
+  align-items:center;padding:100px 64px 60px;gap:48px;
+  background:var(--bg);position:relative;overflow:hidden;
+}
+/* Subtle grid background */
+#hero::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(var(--rule2) 1px,transparent 1px),
+    linear-gradient(90deg,var(--rule2) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 80% 80% at 60% 50%,black,transparent);
+  pointer-events:none;
+}
+.hero-eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:9.5px;
+  letter-spacing:0.28em;color:var(--red);text-transform:uppercase;
+  margin-bottom:22px;display:flex;align-items:center;gap:10px;
+}
+.hero-eyebrow::before{content:'';width:20px;height:1px;background:var(--red);}
+.hero-h1{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(54px,7.2vw,108px);line-height:0.9;
+  letter-spacing:-0.03em;color:var(--ink);
+}
+.hero-h1 .accent{color:var(--accent);position:relative;}
+.hero-h1 .accent::after{
+  content:'';position:absolute;bottom:-4px;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),transparent);
+}
+.hero-body{
+  font-size:16px;color:var(--muted);line-height:1.8;
+  max-width:380px;margin-top:24px;font-weight:300;
+}
+.hero-actions{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap;}
+.btn-primary{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;
+  letter-spacing:0.14em;background:var(--accent);color:var(--bg);
+  padding:13px 28px;border:none;cursor:pointer;
+  transition:all 0.22s;display:inline-flex;align-items:center;gap:8px;
+  text-decoration:none;
+}
+.btn-primary:hover{background:var(--ink);transform:translateY(-1px);}
+.btn-ghost{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
+  letter-spacing:0.14em;background:transparent;color:var(--accent);
+  padding:13px 28px;border:1px solid var(--rule);cursor:pointer;
+  transition:all 0.22s;display:inline-flex;align-items:center;gap:8px;
+  text-decoration:none;
+}
+.btn-ghost:hover{border-color:var(--accent);background:rgba(27,58,107,0.04);}
+.hero-stats{display:flex;gap:0;margin-top:44px;border:1px solid var(--rule);}
+.hero-stat{
+  flex:1;padding:14px 18px;border-right:1px solid var(--rule);
+  position:relative;overflow:hidden;
+}
+.hero-stat:last-child{border-right:none;}
+.hero-stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--rule);}
+.hero-stat.blue::before{background:var(--accent);}
+.hero-stat.green::before{background:var(--green);}
+.hero-stat.gold::before{background:var(--gold);}
+.hero-stat-label{font-family:'JetBrains Mono',monospace;font-size:8.5px;color:var(--dim);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:5px;}
+.hero-stat-val{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;line-height:1;}
+
+/* ── MAP ─────────────────────────────────────────────── */
+#map-wrap{position:relative;height:72vh;}
+.country{fill:#D8CAAE;stroke:#C4B49A;stroke-width:0.4px;}
+.country.active{fill:#C9B89A;}
+.city-core{fill:var(--red);}
+.city-ring{fill:none;stroke:var(--red);stroke-width:0.7px;}
+.city-ring-1{animation:cPulse 2.6s ease-out infinite;}
+.city-ring-2{animation:cPulse 2.6s ease-out infinite;animation-delay:0.86s;}
+.city-ring-3{animation:cPulse 2.6s ease-out infinite;animation-delay:1.72s;}
+@keyframes cPulse{0%{r:3.5;opacity:0.6;}100%{r:22;opacity:0;}}
+.map-arc{fill:none;stroke:rgba(27,58,107,0.4);stroke-width:1px;stroke-dasharray:5 4;animation:arcF 3.5s linear infinite;}
+@keyframes arcF{from{stroke-dashoffset:100;}to{stroke-dashoffset:0;}}
+.city-lbl{font-family:'JetBrains Mono',monospace;font-size:7px;fill:var(--ink);letter-spacing:0.05em;}
+.city-ops{font-family:'JetBrains Mono',monospace;font-size:6px;fill:var(--muted);}
+
+/* ── STATS BAR ──────────────────────────────────────── */
+#stats-bar{
+  background:var(--ink);padding:52px 64px;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid rgba(245,240,232,0.06);
+}
+.stat-item{padding:0 32px;border-right:1px solid rgba(245,240,232,0.1);}
+.stat-item:first-child{padding-left:0;}
+.stat-item:last-child{border-right:none;}
+.stat-label{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:rgba(245,240,232,0.35);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:12px;}
+.stat-val{font-family:'JetBrains Mono',monospace;font-size:52px;color:#F5F0E8;line-height:1;font-weight:600;}
+.stat-trend{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:rgba(245,240,232,0.3);margin-top:8px;}
+.stat-trend.up{color:#4ade80;}
+
+/* ── AGENTS ─────────────────────────────────────────── */
+#agents-section{padding:100px 64px;background:var(--bg);}
+.section-eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:9.5px;
+  letter-spacing:0.25em;text-transform:uppercase;
+  display:flex;align-items:center;gap:12px;margin-bottom:52px;
+}
+.pulse-dot{width:6px;height:6px;border-radius:50%;display:inline-block;animation:pdot 2s infinite;}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.8)}}
+
+.agents-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 80px;}
+.agent-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:28px 0;border-bottom:1px solid var(--rule);
+  position:relative;cursor:default;transition:background 0.2s;
+  overflow:hidden;
+}
+.agent-row:hover{background:rgba(27,58,107,0.025);}
+.agent-row:hover .agent-name-text{transform:translateX(10px);}
+.agent-row:hover .agent-ops{color:var(--accent);}
+/* Hover reveal bar */
+.agent-row::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:0;
+  background:var(--accent);opacity:0.055;transition:width 0.4s ease;
+}
+.agent-row:hover::before{width:100%;opacity:0.055;}
+.agent-left{}
+.agent-tag-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.agent-num{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--dim);}
+.agent-tag{font-family:'JetBrains Mono',monospace;font-size:8.5px;color:var(--accent);letter-spacing:0.12em;padding:2px 8px;border:1px solid rgba(27,58,107,0.2);}
+.agent-name-text{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(20px,2.4vw,36px);color:var(--ink);
+  display:block;margin-bottom:4px;
+  transition:transform 0.3s ease;
+}
+.agent-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+.agent-ops{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);transition:color 0.3s;text-align:right;}
+.agent-ops-num{display:block;font-size:18px;font-weight:600;color:var(--accent);line-height:1.2;}
+/* hover thumb */
+.agent-thumb{
+  position:absolute;right:60px;top:50%;
+  transform:translateY(-50%) scale(0.9) rotate(-2deg);
+  width:200px;height:130px;background:var(--bg2);
+  border:1px solid var(--rule);overflow:hidden;
+  opacity:0;pointer-events:none;
+  transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);z-index:10;
+}
+.agent-row:hover .agent-thumb{opacity:1;transform:translateY(-50%) scale(1) rotate(0deg);}
+
+/* ── OPERATING GLOBALLY ─────────────────────────────── */
+#global-section{background:var(--bg2);padding-top:80px;overflow:hidden;}
+.global-header{padding:0 64px 52px;}
+.global-title{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(48px,7vw,96px);line-height:0.88;
+  letter-spacing:-0.03em;color:var(--ink);
+}
+.global-map-wrap{position:relative;height:60vh;}
+#ops-panel{
+  position:absolute;left:64px;top:50%;transform:translateY(-50%);
+  z-index:20;background:rgba(245,240,232,0.94);
+  border:1px solid var(--rule);padding:24px 26px;width:256px;
+  backdrop-filter:blur(16px);
+  box-shadow:0 8px 40px rgba(13,12,10,0.12);
+}
+.ops-title{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--accent);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:12px;}
+.ops-big{font-family:'JetBrains Mono',monospace;font-size:42px;font-weight:700;color:var(--ink);line-height:1;margin-bottom:18px;}
+.ops-country{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.ops-row{display:flex;flex-direction:column;gap:4px;}
+.ops-row-top{display:flex;justify-content:space-between;}
+.ops-country-name{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--muted);}
+.ops-country-val{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--accent);font-weight:600;}
+.ops-bar{height:2px;background:var(--rule);overflow:hidden;}
+.ops-bar-fill{height:100%;background:var(--accent);}
+.ops-status{display:flex;align-items:center;gap:7px;padding-top:14px;border-top:1px solid var(--rule);}
+.ops-status-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pdot 2s infinite;}
+.ops-status-text{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--green);letter-spacing:0.1em;}
+
+/* ── TICKER ──────────────────────────────────────────── */
+.ticker-strip{
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  padding:13px 0;background:var(--bg3);overflow:hidden;white-space:nowrap;
+}
+.ticker-inner{display:inline-block;animation:tick 50s linear infinite;}
+.ticker-inner:hover{animation-play-state:paused;}
+@keyframes tick{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.ticker-text{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;}
+
+/* ── PLATFORM ────────────────────────────────────────── */
+#platform-section{padding:120px 64px;background:var(--bg);position:relative;overflow:hidden;}
+.platform-bg-text{
+  position:absolute;font-family:'Playfair Display',serif;font-style:italic;
+  font-size:18vw;color:rgba(13,12,10,0.03);white-space:nowrap;
+  top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;letter-spacing:-0.05em;
+}
+.phase-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-bottom:140px;}
+.phase-grid:last-child{margin-bottom:0;}
+.phase-label{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--accent);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:18px;}
+.phase-h2{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(44px,5vw,68px);color:var(--ink);line-height:0.95;margin-bottom:20px;}
+.phase-body{font-size:15px;color:var(--muted);line-height:1.8;max-width:400px;}
+.phase-vis{
+  background:var(--bg2);border:1px solid var(--rule);
+  padding:24px;height:220px;overflow:hidden;position:relative;
+}
+.tline{
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);
+  margin-bottom:7px;opacity:0;
+  animation:tIn 0.4s ease forwards;
+}
+@keyframes tIn{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:none;}}
+
+/* ── PULL QUOTE ──────────────────────────────────────── */
+#quote-section{
+  background:var(--accent);padding:80px 64px;text-align:center;
+  position:relative;overflow:hidden;
+}
+#quote-section::before{
+  content:'❝';position:absolute;top:-20px;left:50%;transform:translateX(-50%);
+  font-size:200px;color:rgba(245,240,232,0.04);font-family:Georgia,serif;
+  line-height:1;pointer-events:none;
+}
+.quote-text{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(26px,3.2vw,48px);color:var(--bg);
+  line-height:1.4;max-width:820px;margin:0 auto 20px;
+  position:relative;
+}
+.quote-attr{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(245,240,232,0.4);letter-spacing:0.2em;text-transform:uppercase;}
+
+/* ── TESTIMONIALS ────────────────────────────────────── */
+#testimonials{padding:100px 64px;background:var(--bg);}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);}
+.testi-card{
+  background:var(--bg);padding:40px 36px;
+  transition:background 0.2s;
+}
+.testi-card:hover{background:var(--bg2);}
+.testi-quote{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:15px;color:var(--ink);line-height:1.75;
+  margin-bottom:24px;padding-top:20px;
+  border-top:2px solid var(--gold);
+}
+.testi-author{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;}
+.testi-company{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--dim);margin-top:4px;}
+
+/* ── PRICING ─────────────────────────────────────────── */
+#pricing{padding:100px 64px;background:var(--bg2);border-top:1px solid var(--rule);}
+.pricing-h2{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(36px,4.5vw,62px);color:var(--ink);margin-bottom:60px;}
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.price-card{background:var(--bg);border:1px solid var(--rule);padding:36px 32px;position:relative;overflow:hidden;transition:transform 0.2s,box-shadow 0.2s;}
+.price-card:hover{transform:translateY(-3px);box-shadow:0 12px 48px rgba(13,12,10,0.1);}
+.price-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.p-starter::before{background:var(--green);}
+.p-growth::before{background:linear-gradient(90deg,var(--accent),var(--gold));}
+.p-enterprise::before{background:#4A2080;}
+.price-card.featured{background:var(--ink);border-color:var(--ink);}
+.badge{position:absolute;top:16px;right:16px;background:var(--gold);color:var(--ink);
+  font-family:'JetBrains Mono',monospace;font-size:8px;font-weight:700;letter-spacing:0.12em;
+  padding:4px 10px;box-shadow:0 0 16px rgba(201,150,12,0.35);
+  animation:badgePulse 2.5s ease-in-out infinite;}
+@keyframes badgePulse{0%,100%{box-shadow:0 0 16px rgba(201,150,12,0.3);}50%{box-shadow:0 0 28px rgba(201,150,12,0.6);}}
+.price-tier{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:24px;}
+.price-tier.light{color:rgba(245,240,232,0.4);}
+.price-tier.dark{color:var(--muted);}
+.price-amount{font-family:'Playfair Display',serif;font-size:46px;color:var(--ink);line-height:1;margin-bottom:6px;}
+.price-amount.light{color:#F5F0E8;}
+.price-amount.accent{color:var(--accent);}
+.price-period{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);}
+.price-period.light{color:rgba(245,240,232,0.3);}
+.price-desc{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--muted);letter-spacing:0.1em;margin-bottom:28px;margin-top:4px;}
+.price-desc.light{color:rgba(245,240,232,0.3);}
+.price-features{list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:10px;}
+.price-features li{font-size:13px;color:var(--muted);display:flex;gap:10px;}
+.price-features li.light{color:rgba(245,240,232,0.55);}
+.price-features .dot{color:var(--green);}
+.price-features .dot.accent{color:var(--accent);}
+.price-features .dot.light{color:#4ade80;}
+.price-features .dot.violet{color:#8B5CF6;}
+.price-btn{width:100%;padding:12px;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;letter-spacing:0.14em;border:none;cursor:pointer;transition:all 0.2s;text-transform:uppercase;}
+.price-btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--rule);}
+.price-btn.ghost:hover{border-color:var(--accent);}
+.price-btn.primary{background:var(--gold);color:var(--ink);}
+.price-btn.primary:hover{background:#B8840A;}
+.price-btn.violet{background:#4A2080;color:#F5F0E8;}
+.price-btn.violet:hover{background:#3A1870;}
+
+/* ── CTA ─────────────────────────────────────────────── */
+#cta{padding:120px 64px;background:var(--bg);text-align:center;position:relative;overflow:hidden;}
+#cta::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(27,58,107,0.07),transparent);
+  pointer-events:none;animation:ctaGlow 4s ease-in-out infinite;}
+@keyframes ctaGlow{0%,100%{opacity:0.6;}50%{opacity:1;}}
+#cta::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 30% 30% at 50% 50%,rgba(232,64,42,0.04),transparent);
+  pointer-events:none;animation:ctaGlow 4s ease-in-out infinite;animation-delay:2s;}
+.cta-h2{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(80px,15vw,210px);line-height:0.85;
+  letter-spacing:-0.04em;color:var(--ink);margin-bottom:24px;
+}
+.cta-sub{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(18px,2.5vw,32px);color:var(--muted);margin-bottom:44px;}
+.cta-actions{display:flex;gap:14px;justify-content:center;}
+.cta-tagline{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--rule);letter-spacing:0.14em;margin-top:28px;display:flex;align-items:center;justify-content:center;gap:8px;}
+
+/* ── FOOTER ──────────────────────────────────────────── */
+footer{padding:28px 64px;border-top:1px solid var(--rule);background:var(--bg);display:flex;justify-content:space-between;align-items:center;}
+.footer-status{display:flex;align-items:center;gap:8px;}
+
+/* ── SCROLL REVEAL ───────────────────────────────────── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.8s cubic-bezier(0.16,1,0.3,1),transform 0.8s cubic-bezier(0.16,1,0.3,1);}
+.reveal.visible{opacity:1;transform:none;}
+.reveal-left{opacity:0;transform:translateX(-32px);transition:all 0.8s cubic-bezier(0.16,1,0.3,1);}
+.reveal-left.visible{opacity:1;transform:none;}
+.reveal-right{opacity:0;transform:translateX(32px);transition:all 0.8s cubic-bezier(0.16,1,0.3,1);}
+.reveal-right.visible{opacity:1;transform:none;}
+
+/* ── RESPONSIVE ──────────────────────────────────────── */
+@media(max-width:900px){
+  #hero{grid-template-columns:1fr;padding:80px 32px 40px;}
+  #map-wrap{height:40vh;}
+  #stats-bar{grid-template-columns:1fr 1fr;padding:40px 32px;gap:32px;}
+  #agents-section,.agents-grid{padding-left:32px;padding-right:32px;}
+  .agents-grid{grid-template-columns:1fr;gap:0;}
+  #nav{padding:16px 32px;}
+  .pricing-grid,.testi-grid{grid-template-columns:1fr;}
+  #pricing,#testimonials,#cta,#platform-section,#quote-section{padding-left:32px;padding-right:32px;}
+  .phase-grid{grid-template-columns:1fr;gap:32px;}
+  .global-header,#ops-panel{padding-left:32px;}
+  #ops-panel{position:relative;left:0;top:0;transform:none;width:100%;margin-bottom:16px;}
+}
+</style>
+</head>
+<body>
+<script src="../auth/axon-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Auth check — redirect to login if not signed in
+(async function() {
+  const url = window.SUPABASE_URL || 'https://your-project.supabase.co';
+  const key = window.SUPABASE_ANON_KEY || '';
+  if (!url.includes('supabase.co') || !key) return; // skip if not configured
+  const sb = supabase.createClient(url, key);
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    window.location.href = '../auth/login.html';
+    return;
+  }
+  window.AXON_USER = {
+    name:   session.user.user_metadata?.full_name || session.user.email.split('@')[0],
+    email:  session.user.email,
+    role:   session.user.user_metadata?.role || 'viewer',
+    avatar: (session.user.user_metadata?.full_name || 'A')[0].toUpperCase(),
+  };
+  window.AXON_TOKEN = session.access_token;
+  window.signOut = async () => { await sb.auth.signOut(); window.location.href = '../auth/login.html'; };
+})();
+</script>
+
+
+<!-- ═══ ENTRY SCREEN ═══ -->
+<div id="entry" onclick="startExperience()">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(27,58,107,0.5) 0%,transparent 70%);pointer-events:none;"></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 40% 40% at 50% 45%,rgba(232,64,42,0.08) 0%,transparent 60%);pointer-events:none;"></div>
+  <div id="entry-scan"></div>
+  <h1 id="entry-logo">AXON AI</h1>
+  <div id="entry-rule"></div>
+  <div id="entry-sub">Enterprise AI · 14 Agents · Real-time Intelligence</div>
+  <button id="entry-cta">↓ &nbsp; ENTER</button>
+</div>
+
+<!-- ═══ NAV ═══ -->
+<nav id="nav">
+  <a href="#" class="nav-logo">AXON</a>
+  <div class="nav-links">
+    <a href="#agents-section" class="nav-link">AGENTS</a>
+    <a href="#platform-section" class="nav-link">PLATFORM</a>
+    <a href="#pricing" class="nav-link">PRICING</a>
+    <a href="../command_center/code.html" class="nav-cta">DASHBOARD ↗</a>
+  </div>
+  <div class="f-mono" style="font-size:10px;color:var(--muted);letter-spacing:0.1em;display:flex;align-items:center;gap:8px;">
+    <span style="width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block;animation:pdot 2s infinite;"></span>
+    LIVE
+  </div>
+</nav>
+
+<main>
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div>
+    <div class="hero-eyebrow reveal">AXON AI · Enterprise Intelligence Platform</div>
+    <h1 class="hero-h1 reveal" style="transition-delay:0.1s;">
+      Enterprise<br/>
+      intelligence<br/>
+      <span class="accent">platform.</span>
+    </h1>
+    <p class="hero-body reveal" style="transition-delay:0.2s;">
+      Fourteen AI agents. One orchestrated nervous system. Real-time intelligence that thinks, routes, and acts across your entire enterprise.
+    </p>
+    <div class="hero-actions reveal" style="transition-delay:0.3s;">
+      <a href="../command_center/code.html" class="btn-primary">OPEN DASHBOARD →</a>
+      <a href="#agents-section" class="btn-ghost">↓ SEE AGENTS</a>
+    </div>
+    <div class="hero-stats reveal" style="transition-delay:0.4s;">
+      <div class="hero-stat blue">
+        <div class="hero-stat-label">Queries Today</div>
+        <div class="hero-stat-val" id="hero-q" style="color:var(--accent);">47,291</div>
+      </div>
+      <div class="hero-stat green">
+        <div class="hero-stat-label">Avg Latency</div>
+        <div class="hero-stat-val" id="hero-lat" style="color:var(--green);">680ms</div>
+      </div>
+      <div class="hero-stat gold">
+        <div class="hero-stat-label">Accuracy</div>
+        <div class="hero-stat-val" style="color:var(--gold);">96.4%</div>
+      </div>
+    </div>
+  </div>
+  <!-- NEURAL ORCHESTRATION GRAPH -->
+  <div id="neural-wrap" class="reveal" style="transition-delay:0.2s;position:relative;height:72vh;background:#0A1628;overflow:hidden;box-shadow:0 0 80px rgba(10,22,40,0.15),inset 0 0 60px rgba(27,58,107,0.1);">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 50% 50%,rgba(27,58,107,0.12),transparent);pointer-events:none;z-index:1;"></div>
+    <canvas id="neural-canvas" style="width:100%;height:100%;display:block;"></canvas>
+    <div style="position:absolute;top:12px;right:12px;font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(201,184,154,0.6);letter-spacing:0.15em;text-transform:uppercase;display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+      <div><span id="neural-active" style="color:var(--accent);font-weight:700;">14</span> AGENTS ACTIVE</div>
+      <div><span id="neural-packets" style="color:var(--green);font-weight:700;">0</span> PACKETS/SEC</div>
+      <div style="display:flex;align-items:center;gap:5px;"><span style="width:5px;height:5px;border-radius:50%;background:var(--red);display:inline-block;animation:pdot 1.5s infinite;"></span>ORCHESTRATOR LIVE</div>
+    </div>
+    <div style="position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:24px;font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(201,184,154,0.45);letter-spacing:0.1em;text-transform:uppercase;z-index:2;">
+      <span>■ <span style="color:#6B8EC7;">CORE</span></span>
+      <span>■ <span style="color:#5EBF8C;">SPECIALIST</span></span>
+      <span>■ <span style="color:#F0747D;">ORCHESTRATOR</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STATS BAR ═══ -->
+<div id="stats-bar">
+  <div class="stat-item reveal">
+    <div class="stat-label">Queries Today</div>
+    <div class="stat-val" id="stat-q">47,291</div>
+    <div class="stat-trend up">↑ 18% vs yesterday</div>
+  </div>
+  <div class="stat-item reveal" style="transition-delay:0.1s;">
+    <div class="stat-label">Nodes Active</div>
+    <div class="stat-val" id="stat-n">14,209</div>
+    <div class="stat-trend up">↑ Across 12 regions</div>
+  </div>
+  <div class="stat-item reveal" style="transition-delay:0.2s;">
+    <div class="stat-label">System Uptime</div>
+    <div class="stat-val">99.99<span style="font-size:20px;">%</span></div>
+    <div class="stat-trend up">↑ 30-day average</div>
+  </div>
+  <div class="stat-item reveal" style="transition-delay:0.3s;">
+    <div class="stat-label">Avg Latency</div>
+    <div class="stat-val" id="stat-lat">680<span style="font-size:20px;">ms</span></div>
+    <div class="stat-trend up">↓ 12% improved</div>
+  </div>
+</div>
+
+<!-- ═══ AGENTS ═══ -->
+<section id="agents-section">
+  <div class="section-eyebrow reveal">
+    <span class="pulse-dot" style="background:var(--red);"></span>
+    <span style="color:var(--red);">ACTIVE PROTOCOLS</span>
+    <span style="color:var(--dim);">[14 AGENTS]</span>
+  </div>
+  <div class="agents-grid">
+
+    <div class="agent-row reveal">
+      <div class="agent-left">
+        <div class="agent-tag-row"><span class="agent-num">[01]</span><span class="agent-tag">AUDIO INTELLIGENCE</span></div>
+        <span class="agent-name-text">Voice Copilot</span>
+        <p class="agent-desc">Real-time neural voice synthesis for enterprise.</p>
+      </div>
+      <div class="agent-ops"><span class="agent-ops-num" id="ops-01">4.2K</span>OPS/HR</div>
+      <div class="agent-thumb"><div id="wave-bars" style="display:flex;align-items:center;gap:2px;height:100%;padding:16px;"></div></div>
+    </div>
+
+    <div class="agent-row reveal" style="transition-delay:0.05s;">
+      <div class="agent-left">
+        <div class="agent-tag-row"><span class="agent-num">[02]</span><span class="agent-tag">FRONT-DESK AI</span></div>
+        <span class="agent-name-text">AI Receptionist</span>
+        <p class="agent-desc">Omni-channel triage with sentiment routing.</p>
+      </div>
+      <div class="agent-ops"><span class="agent-ops-num" id="ops-02">1.8K</span>OPS/HR</div>
+      <div class="agent-thumb">
+        <svg width="100%" height="100%" viewBox="0 0 200 130" style="background:var(--bg2);">
+          <circle cx="100" cy="65" r="16" fill="none" stroke="rgba(27,58,107,0.4)" stroke-width="1"/>
+          <text x="100" y="69" text-anchor="middle" font-family="JetBrains Mono" font-size="6" fill="var(--accent)">AXON</text>
+          <g stroke="rgba(27,58,107,0.25)" stroke-width="0.6" fill="none">
+            <line x1="100" y1="49" x2="100" y2="22"/><line x1="100" y1="81" x2="100" y2="108"/>
+            <line x1="87" y1="58" x2="63" y2="43"/><line x1="113" y1="72" x2="137" y2="87"/>
+            <line x1="87" y1="72" x2="63" y2="87"/><line x1="113" y1="58" x2="137" y2="43"/>
+          </g>
+          <g fill="rgba(27,58,107,0.7)"><circle cx="100" cy="19" r="5"/><circle cx="100" cy="111" r="5"/><circle cx="59" cy="39" r="5"/><circle cx="141" cy="91" r="5"/><circle cx="59" cy="91" r="5"/><circle cx="141" cy="39" r="5"/></g>
+          <circle r="3" fill="var(--red)"><animateMotion dur="4s" repeatCount="indefinite" path="M100,22 C137,43 141,91 100,111 C59,91 59,43 100,22"/></circle>
+        </svg>
+      </div>
+    </div>
+
+    <div class="agent-row reveal" style="transition-delay:0.1s;">
+      <div class="agent-left">
+        <div class="agent-tag-row"><span class="agent-num">[03]</span><span class="agent-tag">EXECUTIVE AI</span></div>
+        <span class="agent-name-text">Executive Assistant</span>
+        <p class="agent-desc">Autonomous scheduling and brief compilation.</p>
+      </div>
+      <div class="agent-ops"><span class="agent-ops-num" id="ops-03">9.4K</span>OPS/HR</div>
+      <div class="agent-thumb">
+        <svg width="100%" height="100%" viewBox="0 0 200 130" style="background:var(--bg2);">
+          <g stroke="rgba(27,58,107,0.15)" stroke-width="0.5" fill="none">
+            <line x1="20" y1="28" x2="180" y2="28"/><line x1="20" y1="50" x2="180" y2="50"/><line x1="20" y1="72" x2="180" y2="72"/><line x1="20" y1="94" x2="180" y2="94"/>
+            <line x1="20" y1="15" x2="20" y2="108"/><line x1="52" y1="15" x2="52" y2="108"/><line x1="84" y1="15" x2="84" y2="108"/><line x1="116" y1="15" x2="116" y2="108"/><line x1="148" y1="15" x2="148" y2="108"/>
+          </g>
+          <rect x="25" y="32" width="22" height="16" fill="rgba(27,58,107,0.25)" rx="1"/><rect x="89" y="32" width="22" height="16" fill="rgba(201,150,12,0.25)" rx="1"/>
+          <rect x="57" y="54" width="22" height="16" fill="rgba(27,58,107,0.15)" rx="1"/><rect x="121" y="54" width="22" height="16" fill="rgba(232,64,42,0.15)" rx="1"/>
+          <rect x="25" y="32" width="22" height="16" fill="rgba(27,58,107,0.4)" rx="1"><animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite"/></rect>
+          <text x="36" y="43" text-anchor="middle" font-family="JetBrains Mono" font-size="5" fill="var(--accent)">MTG</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="agent-row reveal" style="transition-delay:0.15s;">
+      <div class="agent-left">
+        <div class="agent-tag-row"><span class="agent-num">[04]</span><span class="agent-tag">RAG ENGINE</span></div>
+        <span class="agent-name-text">Knowledge Agent</span>
+        <p class="agent-desc">Vector-backed RAG across all siloed corporate data.</p>
+      </div>
+      <div class="agent-ops"><span class="agent-ops-num" id="ops-04">22.1K</span>OPS/HR</div>
+      <div class="agent-thumb">
+        <svg width="100%" height="100%" viewBox="0 0 200 130" style="background:var(--bg2);">
+          <circle cx="100" cy="65" r="5" fill="var(--accent)" opacity="0.9"/>
+          <circle cx="100" cy="65" r="18" fill="none" stroke="rgba(27,58,107,0.3)" stroke-width="0.7"><animate attributeName="r" values="18;30;18" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.3;0;0.3" dur="3s" repeatCount="indefinite"/></circle>
+          <circle cx="100" cy="65" r="35" fill="none" stroke="rgba(27,58,107,0.2)" stroke-width="0.7"><animate attributeName="r" values="35;47;35" dur="3s" begin="1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.2;0;0.2" dur="3s" begin="1s" repeatCount="indefinite"/></circle>
+          <g font-family="JetBrains Mono" font-size="5.5" fill="var(--muted)"><text x="45" y="28">DOC_847.pdf</text><text x="118" y="40">POLICY_v4.md</text><text x="30" y="78">CRM_DATA</text><text x="125" y="88">Q3_REPORT</text></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="agent-row reveal" style="transition-delay:0.2s;">
+      <div class="agent-left">
+        <div class="agent-tag-row"><span class="agent-num">[05]</span><span class="agent-tag">AUTOMATION</span></div>
+        <span class="agent-name-text">Workflow Agent</span>
+        <p class="agent-desc">Multi-step autonomous enterprise process execution.</p>
+      </div>
+      <div class="agent-ops"><span class="agent-ops-num" id="ops-05">6.7K</span>OPS/HR</div>
+      <div class="agent-thumb">
+        <svg width="100%" height="100%" viewBox="0 0 200 130" style="background:var(--bg2);">
+          <line x1="20" y1="65" x2="180" y2="65" stroke="rgba(27,58,107,0.2)" stroke-width="0.5"/>
+          <rect x="18" y="54" width="24" height="20" fill="var(--bg)" stroke="rgba(27,58,107,0.4)" stroke-width="0.8" rx="2"/>
+          <rect x="68" y="54" width="24" height="20" fill="var(--bg)" stroke="rgba(27,58,107,0.4)" stroke-width="0.8" rx="2"/>
+          <rect x="118" y="54" width="24" height="20" fill="var(--bg)" stroke="rgba(27,58,107,0.4)" stroke-width="0.8" rx="2"/>
+          <rect x="158" y="54" width="24" height="20" fill="var(--bg)" stroke="rgba(27,58,107,0.4)" stroke-width="0.8" rx="2"/>
+          <text x="30" y="67" text-anchor="middle" font-family="JetBrains Mono" font-size="5" fill="var(--accent)">TRIG</text>
+          <text x="80" y="67" text-anchor="middle" font-family="JetBrains Mono" font-size="5" fill="var(--accent)">PROC</text>
+          <text x="130" y="67" text-anchor="middle" font-family="JetBrains Mono" font-size="5" fill="var(--accent)">ACT</text>
+          <text x="170" y="67" text-anchor="middle" font-family="JetBrains Mono" font-size="5" fill="var(--accent)">DONE</text>
+          <circle r="4" fill="var(--red)"><animateMotion dur="3s" repeatCount="indefinite" path="M30,65 L80,65 L130,65 L170,65"/></circle>
+        </svg>
+      </div>
+    </div>
+
+    <div class="agent-row reveal" style="transition-delay:0.25s;">
+      <div class="agent-left">
+        <div class="agent-tag-row"><span class="agent-num">[06]</span><span class="agent-tag">GENERATIVE</span></div>
+        <span class="agent-name-text">Productivity Suite</span>
+        <p class="agent-desc">Doc generation, summarization and enterprise search.</p>
+      </div>
+      <div class="agent-ops"><span class="agent-ops-num" id="ops-06">11.3K</span>OPS/HR</div>
+      <div class="agent-thumb" style="background:var(--bg2);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:16px;">
+        <div style="height:1.5px;background:var(--accent);opacity:0.7;width:80%;animation:twL 2.2s ease infinite;"></div>
+        <div style="height:1.5px;background:var(--accent);opacity:0.4;width:55%;animation:twL 2.2s ease 0.4s infinite;"></div>
+        <div style="height:1.5px;background:var(--accent);opacity:0.6;width:90%;animation:twL 2.2s ease 0.8s infinite;"></div>
+        <div style="height:1.5px;background:var(--accent);opacity:0.3;width:45%;animation:twL 2.2s ease 1.2s infinite;"></div>
+        <div style="height:1.5px;background:var(--accent);opacity:0.5;width:70%;animation:twL 2.2s ease 1.6s infinite;"></div>
+        <style>@keyframes twL{0%,100%{opacity:0.1;}50%{opacity:0.8;}}</style>
+      </div>
+    </div>
+
+    <div class="agent-row reveal" style="transition-delay:0.3s;">
+      <div class="agent-left">
+        <div class="agent-tag-row"><span class="agent-num">[07]</span><span class="agent-tag">META-AGENT</span></div>
+        <span class="agent-name-text">Orchestrator</span>
+        <p class="agent-desc">Routes and coordinates all 14 agents in real time.</p>
+      </div>
+      <div class="agent-ops"><span class="agent-ops-num" id="ops-07">47.2K</span>OPS/HR</div>
+      <div class="agent-thumb">
+        <svg width="100%" height="100%" viewBox="0 0 200 130" style="background:var(--bg2);">
+          <circle cx="100" cy="65" r="16" fill="none" stroke="rgba(27,58,107,0.4)" stroke-width="1"/>
+          <text x="100" y="69" text-anchor="middle" font-family="JetBrains Mono" font-size="5.5" fill="var(--accent)">AXON</text>
+          <g stroke="rgba(27,58,107,0.2)" stroke-width="0.7" fill="none"><line x1="100" y1="49" x2="100" y2="15"/><line x1="100" y1="81" x2="100" y2="115"/><line x1="86" y1="57" x2="60" y2="38"/><line x1="114" y1="73" x2="140" y2="92"/><line x1="86" y1="73" x2="60" y2="92"/><line x1="114" y1="57" x2="140" y2="38"/></g>
+          <g fill="none" stroke="rgba(27,58,107,0.35)" stroke-width="0.7"><circle cx="100" cy="12" r="8"/><circle cx="100" cy="118" r="8"/><circle cx="55" cy="34" r="8"/><circle cx="145" cy="96" r="8"/><circle cx="55" cy="96" r="8"/><circle cx="145" cy="34" r="8"/></g>
+          <circle r="3.5" fill="var(--red)"><animateMotion dur="6s" repeatCount="indefinite" path="M100,49 L100,15 M100,65 L60,38 M100,65 L140,92 M100,65 L55,96 M100,65 L145,34"/></circle>
+        </svg>
+      </div>
+    </div>
+
+    <div class="agent-row reveal" style="transition-delay:0.35s;">
+      <div class="agent-left">
+        <div class="agent-tag-row"><span class="agent-num">[08]</span><span class="agent-tag">BUSINESS INTEL</span></div>
+        <span class="agent-name-text">Data Analyst</span>
+        <p class="agent-desc">Revenue, KPI analysis and business intelligence.</p>
+      </div>
+      <div class="agent-ops"><span class="agent-ops-num" id="ops-08">8.4K</span>OPS/HR</div>
+      <div class="agent-thumb" style="background:var(--bg2);display:flex;align-items:flex-end;gap:5px;padding:16px 16px 24px;">
+        <div style="flex:1;background:var(--accent);opacity:0.8;height:70%;border-radius:1px 1px 0 0;"></div>
+        <div style="flex:1;background:var(--gold);opacity:0.8;height:55%;border-radius:1px 1px 0 0;"></div>
+        <div style="flex:1;background:var(--accent);opacity:0.6;height:85%;border-radius:1px 1px 0 0;"></div>
+        <div style="flex:1;background:var(--green);opacity:0.8;height:45%;border-radius:1px 1px 0 0;"></div>
+        <div style="flex:1;background:var(--accent);opacity:0.9;height:95%;border-radius:1px 1px 0 0;animation:barPulse 2s ease infinite;"></div>
+        <style>@keyframes barPulse{0%,100%{opacity:0.9;}50%{opacity:0.4;}}</style>
+      </div>
+    </div>
+
+    <div class="agent-row reveal" style="transition-delay:0.4s;">
+      <div class="agent-left">
+        <div class="agent-tag-row"><span class="agent-num">[09]</span><span class="agent-tag">GOVERNANCE</span></div>
+        <span class="agent-name-text">Compliance & Risk</span>
+        <p class="agent-desc">GDPR, SOC2, HIPAA policy review and risk flagging.</p>
+      </div>
+      <div class="agent-ops"><span class="agent-ops-num" id="ops-09">3.1K</span>OPS/HR</div>
+      <div class="agent-thumb" style="background:var(--bg2);padding:14px;display:flex;flex-direction:column;gap:8px;justify-content:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--muted);">GDPR</span><span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--green);">94%</span></div>
+        <div style="height:2px;background:var(--rule);"><div style="height:100%;background:var(--green);width:94%;"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--muted);">SOC2</span><span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--accent);">87%</span></div>
+        <div style="height:2px;background:var(--rule);"><div style="height:100%;background:var(--accent);width:87%;"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--muted);">ISO27001</span><span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--gold);">71%</span></div>
+        <div style="height:2px;background:var(--rule);"><div style="height:100%;background:var(--gold);width:71%;"></div></div>
+      </div>
+    </div>
+
+    <div class="agent-row reveal" style="transition-delay:0.45s;">
+      <div class="agent-left">
+        <div class="agent-tag-row"><span class="agent-num">[10]</span><span class="agent-tag">PIPELINE</span></div>
+        <span class="agent-name-text">Sales & CRM</span>
+        <p class="agent-desc">Lead scoring, pipeline management and outreach drafting.</p>
+      </div>
+      <div class="agent-ops"><span class="agent-ops-num" id="ops-10">12.7K</span>OPS/HR</div>
+      <div class="agent-thumb" style="background:var(--bg2);padding:14px 12px;display:flex;flex-direction:column;gap:7px;justify-content:center;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:7.5px;padding:5px 8px;border-left:2px solid var(--green);background:rgba(45,106,79,0.06);">TechCorp · $480K <span style="color:var(--green);">HOT</span></div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:7.5px;padding:5px 8px;border-left:2px solid var(--gold);background:rgba(201,150,12,0.06);">Meridian · $320K <span style="color:var(--gold);">WARM</span></div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:7.5px;padding:5px 8px;border-left:2px solid var(--dim);background:rgba(155,144,128,0.06);">Atlas · $210K <span style="color:var(--dim);">COLD</span></div>
+      </div>
+    </div>
+
+    <div class="agent-row reveal" style="transition-delay:0.5s;">
+      <div class="agent-left">
+        <div class="agent-tag-row"><span class="agent-num">[11]</span><span class="agent-tag">DEVOPS</span></div>
+        <span class="agent-name-text">IT Support</span>
+        <p class="agent-desc">Infrastructure diagnostics, runbooks and DevOps.</p>
+      </div>
+      <div class="agent-ops"><span class="agent-ops-num" id="ops-11">5.9K</span>OPS/HR</div>
+      <div class="agent-thumb" style="background:var(--bg2);padding:14px;font-family:'JetBrains Mono',monospace;font-size:8px;display:flex;flex-direction:column;gap:5px;justify-content:center;">
+        <div style="color:var(--green);">[OK] api-prod-1 · CPU 34%</div>
+        <div style="color:var(--green);">[OK] db-cluster · Mem 61%</div>
+        <div style="color:var(--gold);">[WARN] auth-svc · Degraded</div>
+        <div style="color:var(--green);">[OK] cdn-edge · 12ms</div>
+      </div>
+    </div>
+
+    <div class="agent-row reveal" style="transition-delay:0.55s;">
+      <div class="agent-left">
+        <div class="agent-tag-row"><span class="agent-num">[12]</span><span class="agent-tag">PEOPLE OPS</span></div>
+        <span class="agent-name-text">HR & Onboarding</span>
+        <p class="agent-desc">Policies, benefits, leave and onboarding workflows.</p>
+      </div>
+      <div class="agent-ops"><span class="agent-ops-num" id="ops-12">2.6K</span>OPS/HR</div>
+      <div class="agent-thumb" style="background:var(--bg2);padding:14px;display:flex;flex-direction:column;gap:8px;justify-content:center;">
+        <div style="font-size:8px;font-family:'JetBrains Mono',monospace;color:var(--muted);">Onboarding · Priya S.</div>
+        <div style="height:3px;background:var(--rule);"><div style="height:100%;background:var(--green);width:40%;transition:width 0.6s;"></div></div>
+        <div style="font-size:8px;font-family:'JetBrains Mono',monospace;color:var(--muted);">Onboarding · Rohan V.</div>
+        <div style="height:3px;background:var(--rule);"><div style="height:100%;background:var(--accent);width:15%;"></div></div>
+        <div style="font-size:8px;font-family:'JetBrains Mono',monospace;color:var(--muted);">Onboarding · Anika P.</div>
+        <div style="height:3px;background:var(--rule);"><div style="height:100%;background:var(--gold);width:70%;"></div></div>
+      </div>
+    </div>
+
+    <div class="agent-row reveal" style="transition-delay:0.6s;">
+      <div class="agent-left">
+        <div class="agent-tag-row"><span class="agent-num">[13]</span><span class="agent-tag">LOCALIZATION</span></div>
+        <span class="agent-name-text">Translator</span>
+        <p class="agent-desc">Real-time multilingual translation across 12 languages.</p>
+      </div>
+      <div class="agent-ops"><span class="agent-ops-num" id="ops-13">4.8K</span>OPS/HR</div>
+      <div class="agent-thumb" style="background:var(--bg2);padding:14px;display:flex;flex-direction:column;gap:6px;justify-content:center;">
+        <div style="font-size:8px;font-family:'JetBrains Mono',monospace;color:var(--muted);">EN → HI &nbsp; ██████████ 98%</div>
+        <div style="font-size:8px;font-family:'JetBrains Mono',monospace;color:var(--muted);">EN → JA &nbsp; █████████░ 96%</div>
+        <div style="font-size:8px;font-family:'JetBrains Mono',monospace;color:var(--muted);">EN → ZH &nbsp; ████████░░ 94%</div>
+        <div style="font-size:8px;font-family:'JetBrains Mono',monospace;color:var(--muted);">EN → AR &nbsp; █████████░ 97%</div>
+      </div>
+    </div>
+
+    <div class="agent-row reveal" style="transition-delay:0.65s;grid-column:1/-1;">
+      <div class="agent-left">
+        <div class="agent-tag-row"><span class="agent-num">[14]</span><span class="agent-tag">FINOPS</span></div>
+        <span class="agent-name-text" style="font-size:clamp(28px,3.5vw,52px);">Finance & Forecasting</span>
+        <p class="agent-desc">Budget tracking, forecasting and invoice anomaly detection across all departments.</p>
+      </div>
+      <div class="agent-ops"><span class="agent-ops-num" id="ops-14">7.3K</span>OPS/HR</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ OPERATING GLOBALLY ═══ -->
+<section id="global-section">
+  <div class="global-header reveal">
+    <div class="f-mono" style="font-size:9.5px;color:var(--muted);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:14px;">Global Operations</div>
+    <div class="global-title">OPERATING<br/>GLOBALLY</div>
+  </div>
+  <div class="global-map-wrap">
+    <div id="ops-panel">
+      <div class="ops-title">Live Operations</div>
+      <div class="ops-big" id="global-ops">128,491</div>
+      <div class="ops-country">
+        <div class="ops-row"><div class="ops-row-top"><span class="ops-country-name">INDIA</span><span class="ops-country-val">32,491</span></div><div class="ops-bar"><div class="ops-bar-fill" style="width:92%;"></div></div></div>
+        <div class="ops-row"><div class="ops-row-top"><span class="ops-country-name">USA</span><span class="ops-country-val">48,102</span></div><div class="ops-bar"><div class="ops-bar-fill" style="width:84%;"></div></div></div>
+        <div class="ops-row"><div class="ops-row-top"><span class="ops-country-name">UK</span><span class="ops-country-val">18,290</span></div><div class="ops-bar"><div class="ops-bar-fill" style="width:65%;"></div></div></div>
+        <div class="ops-row"><div class="ops-row-top"><span class="ops-country-name">JAPAN</span><span class="ops-country-val">21,004</span></div><div class="ops-bar"><div class="ops-bar-fill" style="width:71%;"></div></div></div>
+        <div class="ops-row"><div class="ops-row-top"><span class="ops-country-name">SINGAPORE</span><span class="ops-country-val">8,604</span></div><div class="ops-bar"><div class="ops-bar-fill" style="width:52%;"></div></div></div>
+      </div>
+      <div class="ops-status"><span class="ops-status-dot"></span><span class="ops-status-text">ALL SYSTEMS OPERATIONAL</span></div>
+    </div>
+    <div id="global-map-container" style="position:absolute;inset:0;"><svg id="global-map" style="width:100%;height:100%;"></svg></div>
+  </div>
+  <div class="ticker-strip">
+    <div class="ticker-inner ticker-text">
+      &nbsp;&nbsp;&nbsp;&nbsp;↗ NEW YORK &nbsp;·&nbsp; WORKFLOW AGENT &nbsp;·&nbsp; Invoice processed 1.2s &nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp; ↗ MUMBAI &nbsp;·&nbsp; KNOWLEDGE AGENT &nbsp;·&nbsp; 847 queries served &nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp; ↗ TOKYO &nbsp;·&nbsp; VOICE COPILOT &nbsp;·&nbsp; Meeting scheduled &nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp; ↗ LONDON &nbsp;·&nbsp; EXEC ASSISTANT &nbsp;·&nbsp; Board deck drafted &nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp; ↗ SINGAPORE &nbsp;·&nbsp; ORCHESTRATOR &nbsp;·&nbsp; 4 agents coordinated &nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp; ↗ DUBAI &nbsp;·&nbsp; COMPLIANCE &nbsp;·&nbsp; GDPR audit complete &nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp; ↗ BANGALORE &nbsp;·&nbsp; DATA ANALYST &nbsp;·&nbsp; Q3 report generated &nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp; ↗ SEOUL &nbsp;·&nbsp; FINANCE AGENT &nbsp;·&nbsp; Invoice anomaly flagged &nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp; ↗ NEW YORK &nbsp;·&nbsp; WORKFLOW AGENT &nbsp;·&nbsp; Invoice processed 1.2s &nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp; ↗ MUMBAI &nbsp;·&nbsp; KNOWLEDGE AGENT &nbsp;·&nbsp; 847 queries served &nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp; ↗ TOKYO &nbsp;·&nbsp; VOICE COPILOT &nbsp;·&nbsp; Meeting scheduled &nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp; ↗ LONDON &nbsp;·&nbsp; EXEC ASSISTANT &nbsp;·&nbsp; Board deck drafted
+    </div>
+  </div>
+</section>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section id="platform-section" class="reveal">
+  <div class="platform-bg-text">Under 800ms</div>
+  <div style="position:relative;z-index:1;">
+
+    <div class="phase-grid">
+      <div class="reveal-left">
+        <div class="phase-label">[ PHASE 01 ]</div>
+        <h3 class="phase-h2">Ingestion.</h3>
+        <p class="phase-body">Raw enterprise data streams through AXON's secure pipelines, undergoing immediate structural sanitization and context tagging before reaching any agent.</p>
+      </div>
+      <div class="phase-vis reveal-right">
+        <div class="tline" style="animation-delay:0.1s;">&gt; STREAMING UUID: 8273-X92-AL...</div>
+        <div class="tline" style="animation-delay:0.5s;">&gt; VALIDATING PACKETS: 100%</div>
+        <div class="tline" style="animation-delay:0.9s;">&gt; DECRYPTING AES-256 LAYER...</div>
+        <div class="tline" style="animation-delay:1.3s;">&gt; CONTEXT TAGGING: 14 entities</div>
+        <div class="tline" style="animation-delay:1.7s;">&gt; ROUTING TO ORCHESTRATOR...</div>
+        <div class="tline" style="animation-delay:2.1s;padding-left:10px;border-left:2px solid var(--accent);color:var(--green);">&gt; INGESTION COMPLETE ✓ 184ms</div>
+      </div>
+    </div>
+
+    <div class="phase-grid" style="direction:rtl;">
+      <div style="direction:ltr;" class="reveal-right">
+        <div class="phase-label">[ PHASE 02 ]</div>
+        <h3 class="phase-h2">Orchestration.</h3>
+        <p class="phase-body">The master agent reads intent, selects the optimal agent combination, loads memory context, and dispatches with full situational awareness in under 50ms.</p>
+      </div>
+      <div class="phase-vis reveal-left" style="direction:ltr;">
+        <svg width="100%" height="100%" viewBox="0 0 400 200" style="background:var(--bg2);">
+          <circle cx="200" cy="100" r="20" fill="none" stroke="rgba(27,58,107,0.4)" stroke-width="1"/>
+          <text x="200" y="104" text-anchor="middle" font-family="JetBrains Mono" font-size="6.5" fill="var(--accent)">AXON</text>
+          <g stroke="rgba(27,58,107,0.2)" stroke-width="0.7" fill="none"><line x1="200" y1="80" x2="200" y2="25"/><line x1="200" y1="120" x2="200" y2="175"/><line x1="184" y1="91" x2="130" y2="58"/><line x1="216" y1="109" x2="270" y2="142"/><line x1="184" y1="109" x2="130" y2="142"/><line x1="216" y1="91" x2="270" y2="58"/></g>
+          <g font-family="JetBrains Mono" font-size="5.5" fill="var(--accent)" text-anchor="middle">
+            <circle cx="200" cy="21" r="9" fill="var(--bg)" stroke="rgba(27,58,107,0.3)" stroke-width="0.8"/><text x="200" y="24">VOICE</text>
+            <circle cx="200" cy="179" r="9" fill="var(--bg)" stroke="rgba(27,58,107,0.3)" stroke-width="0.8"/><text x="200" y="182">RECPT</text>
+            <circle cx="122" cy="54" r="9" fill="var(--bg)" stroke="rgba(27,58,107,0.3)" stroke-width="0.8"/><text x="122" y="57">EXEC</text>
+            <circle cx="278" cy="146" r="9" fill="var(--bg)" stroke="rgba(27,58,107,0.3)" stroke-width="0.8"/><text x="278" y="149">KNOW</text>
+            <circle cx="122" cy="146" r="9" fill="var(--bg)" stroke="rgba(27,58,107,0.3)" stroke-width="0.8"/><text x="122" y="149">WORK</text>
+            <circle cx="278" cy="54" r="9" fill="var(--bg)" stroke="rgba(27,58,107,0.3)" stroke-width="0.8"/><text x="278" y="57">PROD</text>
+          </g>
+          <circle r="3.5" fill="var(--red)"><animateMotion dur="5s" repeatCount="indefinite" path="M200,80 L200,25 M200,100 L122,54 M200,100 L278,146"/></circle>
+        </svg>
+      </div>
+    </div>
+
+    <div class="phase-grid">
+      <div class="reveal-left">
+        <div class="phase-label">[ PHASE 03 ]</div>
+        <h3 class="phase-h2">Execution.</h3>
+        <p class="phase-body">Agents act autonomously — calling APIs, querying knowledge bases, generating content — then respond with precision in under 800ms end-to-end.</p>
+      </div>
+      <div class="phase-vis reveal-right">
+        <div class="f-mono" style="font-size:10px;color:var(--accent);line-height:2.1;">
+          <div>&gt; Querying CRM for account_id: 92831</div>
+          <div>&gt; Found match. Extracting interactions.</div>
+          <div>&gt; Generating synthesis...</div>
+          <div style="margin-top:8px;padding:10px;border:1px solid rgba(27,58,107,0.2);background:rgba(27,58,107,0.04);font-size:9.5px;color:var(--ink);line-height:1.6;">OUTPUT: "Client requires urgent restock in Singapore hub. Priority 1. Escalating to Workflow Agent."</div>
+          <div style="margin-top:8px;color:var(--green);">&gt; RESPONSE DELIVERED: 647ms ✓</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ PULL QUOTE ═══ -->
+<section id="quote-section" class="reveal">
+  <p class="quote-text">"The first time an enterprise truly thinks in real time."</p>
+  <div class="quote-attr">— AXON AI RESEARCH TEAM, 2025</div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section id="testimonials">
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <p class="testi-quote">"AXON transformed our infrastructure from a series of disconnected tools into a singular, reactive intelligence that actually works."</p>
+      <div class="testi-author">— Chief Technology Officer</div>
+      <div class="testi-company">Global Logistics Corp</div>
+    </div>
+    <div class="testi-card reveal" style="transition-delay:0.1s;">
+      <p class="testi-quote">"The latency improvements alone saved us millions in customer support overhead. It's just better engineering, full stop."</p>
+      <div class="testi-author">— VP of Product</div>
+      <div class="testi-company">FinStream Technologies</div>
+    </div>
+    <div class="testi-card reveal" style="transition-delay:0.2s;">
+      <p class="testi-quote">"Finally, an AI platform that understands enterprise compliance. Deployed in 24 hours without a single security flag raised."</p>
+      <div class="testi-author">— Head of IT</div>
+      <div class="testi-company">Sovereign Health</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRICING ═══ -->
+<section id="pricing">
+  <h2 class="pricing-h2 reveal">Invest in intelligence.</h2>
+  <div class="pricing-grid">
+    <div class="price-card p-starter reveal">
+      <div class="price-tier dark">STARTER</div>
+      <div class="price-amount accent">$2,500<span class="price-period">/mo</span></div>
+      <div class="price-desc dark">2 ACTIVE AGENTS</div>
+      <ul class="price-features">
+        <li><span class="dot">·</span>50,000 Operations/month</li>
+        <li><span class="dot">·</span>24h Support SLA</li>
+        <li><span class="dot">·</span>Standard analytics</li>
+        <li><span class="dot">·</span>REST API access</li>
+      </ul>
+      <button class="price-btn ghost">GET STARTED</button>
+    </div>
+    <div class="price-card p-growth featured reveal" style="transition-delay:0.1s;">
+      <div class="badge">MOST POPULAR</div>
+      <div class="price-tier light">GROWTH</div>
+      <div class="price-amount" style="color:#F5F0E8;">$8,000<span class="price-period light">/mo</span></div>
+      <div class="price-desc light">5 ACTIVE AGENTS</div>
+      <ul class="price-features">
+        <li class="light"><span class="dot light">·</span>250,000 Operations/month</li>
+        <li class="light"><span class="dot light">·</span>Dedicated Account Manager</li>
+        <li class="light"><span class="dot light">·</span>Advanced analytics</li>
+        <li class="light"><span class="dot light">·</span>Custom integrations</li>
+        <li class="light"><span class="dot light">·</span>Priority 4h SLA</li>
+      </ul>
+      <button class="price-btn primary">CHOOSE GROWTH</button>
+    </div>
+    <div class="price-card p-enterprise reveal" style="transition-delay:0.2s;">
+      <div class="price-tier dark">ENTERPRISE</div>
+      <div class="price-amount" style="color:#4A2080;">Custom<span class="price-period">/mo</span></div>
+      <div class="price-desc dark">UNLIMITED AGENTS</div>
+      <ul class="price-features">
+        <li><span class="dot violet">·</span>Unlimited operations</li>
+        <li><span class="dot violet">·</span>Custom SLAs & compliance</li>
+        <li><span class="dot violet">·</span>On-premise deployment</li>
+        <li><span class="dot violet">·</span>White-glove onboarding</li>
+        <li><span class="dot violet">·</span>Dedicated engineering team</li>
+      </ul>
+      <button class="price-btn violet">CONTACT SALES</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<section id="cta">
+  <h2 class="cta-h2 reveal">Deploy.</h2>
+  <p class="cta-sub reveal" style="transition-delay:0.1s;">Your enterprise. 14 agents. 24 hours.</p>
+  <div class="cta-actions reveal" style="transition-delay:0.2s;">
+    <a href="../command_center/code.html" class="btn-primary" style="font-size:12px;">OPEN DASHBOARD →</a>
+    <button class="btn-ghost">BOOK A DEMO</button>
+  </div>
+  <div class="cta-tagline reveal" style="transition-delay:0.3s;">
+    <span style="width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block;animation:pdot 2s infinite;"></span>
+    2,400+ ENTERPRISE TEAMS &nbsp;·&nbsp; 99.9% UPTIME SLA &nbsp;·&nbsp; NO CREDIT CARD REQUIRED
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-status">
+    <span style="width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block;animation:pdot 2s infinite;"></span>
+    <span class="f-mono" style="font-size:10px;color:var(--muted);letter-spacing:0.1em;">ALL SYSTEMS OPERATIONAL</span>
+  </div>
+  <div class="f-display" style="font-style:italic;font-size:16px;color:var(--ink);">AXON AI ©2025</div>
+  <a href="#" class="f-mono" style="font-size:10px;color:var(--muted);text-decoration:none;letter-spacing:0.1em;" onmouseover="this.style.color='var(--ink)'" onmouseout="this.style.color='var(--muted)'">↑ BACK TO TOP</a>
+</footer>
+</main>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script>
+// ── ENTRY ────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('entry-logo').classList.add('show');
+    document.getElementById('entry-rule').classList.add('show');
+    document.getElementById('entry-sub').classList.add('show');
+    document.getElementById('entry-cta').classList.add('show');
+    document.getElementById('entry-scan').style.opacity = '1';
+  }, 200);
+});
+
+function startExperience() {
+  const el = document.getElementById('entry');
+  el.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+  el.style.opacity = '0';
+  el.style.transform = 'scale(1.04)';
+  setTimeout(() => el.style.display = 'none', 800);
+  // Start reveals
+  setTimeout(() => document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(e => e.classList.add('visible')), 900);
+}
+
+// ── NAV ──────────────────────────────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── WAVEFORM ─────────────────────────────────────────────────────────────────
+const wc = document.getElementById('wave-bars');
+if (wc) {
+  for (let i = 0; i < 28; i++) {
+    const b = document.createElement('div');
+    b.style.cssText = 'flex:1;background:var(--accent);border-radius:1px;min-height:2px;transition:height 0.09s ease;';
+    wc.appendChild(b);
+  }
+  setInterval(() => {
+    for (const b of wc.children) b.style.height = (8 + Math.random() * 84) + '%';
+  }, 90);
+}
+
+// ── LIVE COUNTERS ─────────────────────────────────────────────────────────────
+let gOps = 128491, hQ = 47291, hLat = 680, nodes = 14209;
+const ops = {1:4200,2:1800,3:9400,4:22100,5:6700,6:11300,7:47200,8:8400,9:3100,10:12700,11:5900,12:2600,13:4800,14:7300};
+
+setInterval(() => {
+  gOps += Math.floor(Math.random() * 8) + 1;
+  hQ   += Math.floor(Math.random() * 5) + 1;
+  nodes += Math.floor(Math.random() * 3);
+  hLat = Math.max(580, Math.min(780, hLat + Math.floor((Math.random() - .5) * 20)));
+  const s = (id, v) => { const e = document.getElementById(id); if (e) e.innerHTML = v; };
+  s('global-ops', gOps.toLocaleString());
+  s('stat-q', hQ.toLocaleString());
+  s('stat-n', nodes.toLocaleString());
+  s('hero-q', hQ.toLocaleString());
+  s('hero-lat', hLat + 'ms');
+  s('stat-lat', hLat + '<span style="font-size:20px;">ms</span>');
+}, 2000);
+
+setInterval(() => {
+  for (const [n, v] of Object.entries(ops)) {
+    ops[n] += Math.floor(Math.random() * 12) + 1;
+    const e = document.getElementById('ops-' + n.toString().padStart(2, '0'));
+    if (e) e.textContent = ops[n] >= 1000 ? (ops[n] / 1000).toFixed(1) + 'K' : ops[n];
+  }
+}, 2500);
+
+// ── SCROLL REVEAL ─────────────────────────────────────────────────────────────
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(e => obs.observe(e));
+
+// ── D3 WORLD MAP ──────────────────────────────────────────────────────────────
+const CITIES = [
+  {name:'NEW YORK',  lon:-74.0, lat:40.7,  ops:'4.1K'},
+  {name:'LONDON',    lon:-0.1,  lat:51.5,  ops:'3.2K'},
+  {name:'MUMBAI',    lon:72.8,  lat:19.0,  ops:'2.8K'},
+  {name:'TOKYO',     lon:139.7, lat:35.6,  ops:'4.1K'},
+  {name:'SINGAPORE', lon:103.8, lat:1.3,   ops:'2.4K'},
+  {name:'SÃO PAULO', lon:-46.6, lat:-23.5, ops:'1.9K'},
+  {name:'DUBAI',     lon:55.2,  lat:25.2,  ops:'2.1K'},
+  {name:'SYDNEY',    lon:151.2, lat:-33.8, ops:'1.6K'},
+  {name:'BERLIN',    lon:13.4,  lat:52.5,  ops:'1.8K'},
+  {name:'TORONTO',   lon:-79.3, lat:43.7,  ops:'2.2K'},
+  {name:'BANGALORE', lon:77.6,  lat:12.9,  ops:'3.1K'},
+  {name:'SEOUL',     lon:126.9, lat:37.5,  ops:'2.7K'},
+];
+const ARCS = [
+  ['NEW YORK','LONDON'],['LONDON','DUBAI'],['DUBAI','MUMBAI'],
+  ['MUMBAI','SINGAPORE'],['SINGAPORE','TOKYO'],['TOKYO','SEOUL'],
+  ['NEW YORK','SÃO PAULO'],['TORONTO','NEW YORK'],
+  ['BERLIN','LONDON'],['SINGAPORE','SYDNEY'],['BANGALORE','SINGAPORE'],
+];
+const ACTIVE = [840,826,356,392,702,784,250,276,36,76,124,410];
+
+function buildMap(svgId, containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const W = container.clientWidth || 800;
+  const H = container.clientHeight || 480;
+  const svg = d3.select('#' + svgId).attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'xMidYMid meet');
+  svg.append('rect').attr('width', W).attr('height', H).attr('fill', '#E8E1D3');
+  const proj = d3.geoNaturalEarth1().scale(W / 6.3).translate([W / 2, H / 2]);
+  const path = d3.geoPath().projection(proj);
+  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+    .then(r => r.json())
+    .then(world => {
+      svg.selectAll('.country').data(topojson.feature(world, world.objects.countries).features)
+        .join('path').attr('class', 'country').classed('active', d => ACTIVE.includes(+d.id)).attr('d', path);
+      const cityMap = {};
+      CITIES.forEach(c => cityMap[c.name] = c);
+      ARCS.forEach((pair, i) => {
+        const a = cityMap[pair[0]], b = cityMap[pair[1]];
+        if (!a || !b) return;
+        const pa = proj([a.lon, a.lat]), pb = proj([b.lon, b.lat]);
+        if (!pa || !pb) return;
+        const mx = (pa[0] + pb[0]) / 2;
+        const my = (pa[1] + pb[1]) / 2 - Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) * 0.35;
+        svg.append('path').attr('class', 'map-arc').attr('d', `M${pa[0]},${pa[1]} Q${mx},${my} ${pb[0]},${pb[1]}`).style('animation-delay', (i * 0.4) + 's');
+      });
+      CITIES.forEach((c, i) => {
+        const p = proj([c.lon, c.lat]);
+        if (!p) return;
+        const g = svg.append('g').attr('transform', `translate(${p[0]},${p[1]})`);
+        [0, 0.8, 1.6].forEach((delay, j) => {
+          g.append('circle').attr('class', `city-ring city-ring-${j + 1}`).attr('r', 4).style('animation-delay', delay + 's');
+        });
+        g.append('circle').attr('r', 3.5).attr('class', 'city-core').style('filter', 'drop-shadow(0 0 4px rgba(232,64,42,0.7))');
+        const lx = c.lon > 100 ? -6 : 7;
+        const anchor = c.lon > 100 ? 'end' : 'start';
+        g.append('text').attr('class', 'city-lbl').attr('x', lx).attr('y', -7).attr('text-anchor', anchor).text(c.name);
+        g.append('text').attr('class', 'city-ops').attr('x', lx).attr('y', 2).attr('text-anchor', anchor).text(c.ops + ' OPS/HR');
+      });
+    }).catch(() => {});
+}
+
+window.addEventListener('load', () => {
+  buildMap('global-map', 'global-map-container');
+});
+
+// Backend metrics (if running)
+async function updateMetrics() {
+  const BASE = window.AXON_API_URL || 'http://localhost:8000';
+  try {
+    const m = await fetch(BASE + '/metrics').then(r => r.json());
+    const s = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = typeof v === 'number' ? v.toLocaleString() : v; };
+    s('hero-q', m.queries_today); s('stat-q', m.queries_today);
+    s('stat-n', m.nodes_active); s('global-ops', m.global_ops);
+  } catch {}
+}
+updateMetrics();
+setInterval(updateMetrics, 6000);
+</script>
+
+<script>
+// ── NEURAL ORCHESTRATION GRAPH ────────────────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('neural-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  // Agent nodes
+  const AGENTS = [
+    // Orchestrator — center
+    { id:'orch',   label:'ORCHESTRATOR', type:'orchestrator', color:'#E8402A' },
+    // Core — inner ring
+    { id:'voice',  label:'VOICE',        type:'core',         color:'#1B3A6B' },
+    { id:'recpt',  label:'RECEPTION',    type:'core',         color:'#1B3A6B' },
+    { id:'exec',   label:'EXEC',         type:'core',         color:'#1B3A6B' },
+    { id:'know',   label:'KNOWLEDGE',    type:'core',         color:'#1B3A6B' },
+    { id:'work',   label:'WORKFLOW',     type:'core',         color:'#1B3A6B' },
+    { id:'prod',   label:'PRODUCTIVITY', type:'core',         color:'#1B3A6B' },
+    // Specialists — outer ring
+    { id:'anal',   label:'ANALYST',      type:'specialist',   color:'#2D6A4F' },
+    { id:'comp',   label:'COMPLIANCE',   type:'specialist',   color:'#2D6A4F' },
+    { id:'sales',  label:'SALES',        type:'specialist',   color:'#2D6A4F' },
+    { id:'it',     label:'IT SUPPORT',   type:'specialist',   color:'#2D6A4F' },
+    { id:'hr',     label:'HR',           type:'specialist',   color:'#2D6A4F' },
+    { id:'trans',  label:'TRANSLATOR',   type:'specialist',   color:'#2D6A4F' },
+    { id:'fin',    label:'FINANCE',      type:'specialist',   color:'#2D6A4F' },
+  ];
+
+  let nodes = [];
+  let packets = [];
+  let packetsPerSec = 0;
+  let packetCount = 0;
+  let lastPacketReset = Date.now();
+  let W, H;
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    W = canvas.width  = rect.width  * devicePixelRatio;
+    H = canvas.height = rect.height * devicePixelRatio;
+    canvas.style.width  = rect.width  + 'px';
+    canvas.style.height = rect.height + 'px';
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+    placeNodes(rect.width, rect.height);
+  }
+
+  function placeNodes(w, h) {
+    const cx = w / 2, cy = h / 2;
+    const R1 = Math.min(w, h) * 0.21;  // inner ring radius
+    const R2 = Math.min(w, h) * 0.40;  // outer ring radius
+
+    nodes = AGENTS.map((a, i) => {
+      let x, y, radius;
+      if (a.type === 'orchestrator') {
+        x = cx; y = cy; radius = 26;
+      } else if (a.type === 'core') {
+        const idx = i - 1; // 0..5
+        const angle = (idx / 6) * Math.PI * 2 - Math.PI / 2;
+        x = cx + Math.cos(angle) * R1;
+        y = cy + Math.sin(angle) * R1;
+        radius = 18;
+      } else {
+        const idx = i - 7; // 0..6
+        const angle = (idx / 7) * Math.PI * 2 - Math.PI / 2 + (Math.PI / 7);
+        x = cx + Math.cos(angle) * R2;
+        y = cy + Math.sin(angle) * R2;
+        radius = 14;
+      }
+      return { ...a, x, y, radius, pulse: 0, pulseDir: 1, activity: 0 };
+    });
+  }
+
+  // Edges: orch connects to all core; core connects to some specialists
+  const EDGES = [
+    ['orch','voice'],['orch','recpt'],['orch','exec'],
+    ['orch','know'],['orch','work'],['orch','prod'],
+    ['voice','recpt'],['exec','know'],['work','prod'],
+    ['know','anal'],['know','comp'],['exec','sales'],
+    ['work','it'],['recpt','hr'],['prod','trans'],['exec','fin'],
+    ['anal','fin'],['comp','sales'],['it','hr'],
+  ];
+
+  function getNode(id) { return nodes.find(n => n.id === id); }
+
+  // Data packet
+  function spawnPacket() {
+    const edge = EDGES[Math.floor(Math.random() * EDGES.length)];
+    const reverse = Math.random() > 0.5;
+    const from = getNode(reverse ? edge[1] : edge[0]);
+    const to   = getNode(reverse ? edge[0] : edge[1]);
+    if (!from || !to) return;
+    packets.push({
+      fromId: from.id, toId: to.id,
+      x: from.x, y: from.y,
+      tx: to.x, ty: to.y,
+      t: 0, speed: 0.008 + Math.random() * 0.012,
+      color: from.color,
+      size: 2.5 + Math.random() * 2,
+    });
+    from.activity = 1;
+    to.activity = 1;
+    packetCount++;
+  }
+
+  function draw() {
+    const w = canvas.width  / devicePixelRatio;
+    const h = canvas.height / devicePixelRatio;
+
+    // Background
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0A1628';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle grid
+    ctx.strokeStyle = 'rgba(27,58,107,0.2)';
+    ctx.lineWidth = 0.5;
+    const gs = 40;
+    for (let x = 0; x < w; x += gs) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+    for (let y = 0; y < h; y += gs) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+
+    if (!nodes.length) return;
+
+    // Draw edges
+    EDGES.forEach(([aId, bId]) => {
+      const a = getNode(aId), b = getNode(bId);
+      if (!a || !b) return;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      const active = a.activity > 0.1 || b.activity > 0.1;
+      ctx.strokeStyle = active ? 'rgba(100,149,237,0.5)' : 'rgba(27,58,107,0.35)';
+      ctx.lineWidth = active ? 1 : 0.6;
+      ctx.setLineDash([4, 4]);
+      ctx.lineDashOffset = -Date.now() * 0.02;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // Draw packets
+    packets = packets.filter(p => p.t < 1);
+    packets.forEach(p => {
+      p.t += p.speed;
+      const ease = p.t < 0.5 ? 2*p.t*p.t : -1+(4-2*p.t)*p.t;
+      p.x = p.fromId === p.fromId ? getNode(p.fromId).x + (p.tx - getNode(p.fromId).x) * ease : p.x;
+      const fromNode = getNode(p.fromId);
+      const curX = fromNode.x + (p.tx - fromNode.x) * ease;
+      const curY = fromNode.y + (p.ty - fromNode.y) * ease;
+
+      // Trail
+      ctx.beginPath();
+      ctx.arc(curX, curY, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = 0.9;
+      ctx.fill();
+
+      // Glow
+      const grd = ctx.createRadialGradient(curX, curY, 0, curX, curY, p.size * 3);
+      grd.addColorStop(0, p.color + '60');
+      grd.addColorStop(1, p.color + '00');
+      ctx.beginPath();
+      ctx.arc(curX, curY, p.size * 3, 0, Math.PI * 2);
+      ctx.fillStyle = grd;
+      ctx.globalAlpha = 1;
+      ctx.fill();
+    });
+
+    // Draw nodes
+    nodes.forEach(n => {
+      // Pulse ring
+      if (n.pulse > 0) {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.radius + n.pulse * 18, 0, Math.PI * 2);
+        ctx.strokeStyle = n.color;
+        ctx.globalAlpha = (1 - n.pulse) * 0.4;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        n.pulse = Math.min(1, n.pulse + 0.025);
+        if (n.pulse >= 1) n.pulse = 0;
+      }
+
+      // Activity glow
+      if (n.activity > 0) {
+        const grd = ctx.createRadialGradient(n.x, n.y, n.radius, n.x, n.y, n.radius * 2.5);
+        grd.addColorStop(0, n.color + '30');
+        grd.addColorStop(1, n.color + '00');
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.radius * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = grd;
+        ctx.fill();
+        n.activity = Math.max(0, n.activity - 0.02);
+      }
+
+      // Node circle
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+      if (n.type === 'orchestrator') {
+        const grd = ctx.createRadialGradient(n.x - 4, n.y - 4, 0, n.x, n.y, n.radius);
+        grd.addColorStop(0, '#FF6B5B');
+        grd.addColorStop(1, '#E8402A');
+        ctx.fillStyle = grd;
+      } else if (n.type === 'core') {
+        ctx.fillStyle = '#1B3A6B';
+      } else {
+        ctx.fillStyle = '#2D6A4F';
+      }
+      ctx.fill();
+
+      // Border
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = n.type === 'orchestrator' ? 'rgba(232,64,42,0.4)' :
+                        n.type === 'core' ? 'rgba(27,58,107,0.3)' : 'rgba(45,106,79,0.3)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Label
+      ctx.fillStyle = '#F5F0E8';
+      ctx.font = `600 ${n.type === 'orchestrator' ? 8 : 7}px 'JetBrains Mono'`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (n.type === 'orchestrator') {
+        ctx.fillText('AXON', n.x, n.y - 5);
+        ctx.font = '500 6px "JetBrains Mono"';
+        ctx.fillStyle = 'rgba(245,240,232,0.7)';
+        ctx.fillText('ORCH', n.x, n.y + 5);
+      } else {
+        // Wrap long labels
+        const words = n.label.split(' ');
+        if (words.length > 1) {
+          ctx.fillText(words[0], n.x, n.y - 4);
+          ctx.font = '500 6px "JetBrains Mono"';
+          ctx.fillStyle = 'rgba(245,240,232,0.75)';
+          ctx.fillText(words[1], n.x, n.y + 4);
+        } else {
+          ctx.fillText(n.label, n.x, n.y);
+        }
+      }
+
+      // Outer ring for orchestrator
+      if (n.type === 'orchestrator') {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.radius + 8, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(232,64,42,0.2)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.lineDashOffset = -Date.now() * 0.03;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    });
+
+    // Occasionally spawn random node pulses
+    if (Math.random() < 0.04) {
+      const n = nodes[Math.floor(Math.random() * nodes.length)];
+      n.pulse = 0.01;
+    }
+  }
+
+  function loop() {
+    draw();
+    // Packet counter
+    const now = Date.now();
+    if (now - lastPacketReset >= 1000) {
+      packetsPerSec = packetCount;
+      packetCount = 0;
+      lastPacketReset = now;
+      const el = document.getElementById('neural-packets');
+      if (el) el.textContent = packetsPerSec;
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // Spawn packets periodically
+  setInterval(spawnPacket, 280);
+  setInterval(() => { if (Math.random() > 0.4) spawnPacket(); }, 180);
+
+  // Occasional burst from orchestrator
+  setInterval(() => {
+    for (let i = 0; i < 3; i++) setTimeout(spawnPacket, i * 120);
+    const orch = getNode('orch');
+    if (orch) orch.pulse = 0.01;
+  }, 2200);
+
+  resize();
+  window.addEventListener('resize', resize);
+  loop();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400;1,700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#F5F0E8;--bg2:#EDE8DC;--ink:#0D0C0A;--muted:#6B6355;--dim:#9B9080;
+  --rule:#C9B89A;--accent:#1B3A6B;--red:#E8402A;--gold:#C9960C;--green:#2D6A4F;
+}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;}
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size:256px 256px;opacity:0.04;pointer-events:none;z-index:9999;
+}
+.auth-shell{
+  display:grid;grid-template-columns:1fr 1fr;min-height:100vh;
+}
+/* LEFT PANEL */
+.auth-left{
+  background:#0F1E38;display:flex;flex-direction:column;
+  justify-content:space-between;padding:48px;position:relative;overflow:hidden;
+}
+.auth-left::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 70% at 30% 40%,rgba(27,58,107,0.6),transparent);
+  pointer-events:none;
+}
+.auth-brand{position:relative;z-index:1;}
+.auth-logo{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:32px;color:#F5F0E8;letter-spacing:-0.02em;
+  text-decoration:none;display:block;margin-bottom:8px;
+}
+.auth-tagline{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(245,240,232,0.35);letter-spacing:0.2em;text-transform:uppercase;}
+
+/* Neural mini animation */
+#mini-neural{position:absolute;inset:0;opacity:0.6;}
+
+.auth-quote{position:relative;z-index:1;}
+.auth-quote-text{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(18px,2.2vw,26px);color:rgba(245,240,232,0.85);
+  line-height:1.55;margin-bottom:16px;
+}
+.auth-quote-attr{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:rgba(245,240,232,0.3);letter-spacing:0.15em;text-transform:uppercase;}
+.auth-stats{display:flex;gap:32px;margin-top:40px;}
+.auth-stat-val{font-family:'JetBrains Mono',monospace;font-size:22px;color:#F5F0E8;font-weight:600;line-height:1;}
+.auth-stat-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(245,240,232,0.3);letter-spacing:0.15em;text-transform:uppercase;margin-top:4px;}
+
+/* RIGHT PANEL */
+.auth-right{
+  display:flex;align-items:center;justify-content:center;
+  padding:48px;background:var(--bg);
+}
+.auth-form-wrap{width:100%;max-width:400px;}
+.auth-form-title{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(32px,4vw,48px);color:var(--ink);
+  line-height:0.95;margin-bottom:8px;
+}
+.auth-form-sub{font-size:14px;color:var(--muted);margin-bottom:36px;line-height:1.6;}
+.form-group{margin-bottom:18px;}
+.form-label{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;display:block;margin-bottom:7px;}
+.form-input{
+  width:100%;padding:13px 16px;background:var(--bg);
+  border:1px solid var(--rule);font-family:'DM Sans',sans-serif;
+  font-size:14px;color:var(--ink);outline:none;transition:border-color 0.2s;
+}
+.form-input:focus{border-color:var(--accent);}
+.form-input::placeholder{color:var(--dim);}
+.form-input.error{border-color:var(--red);}
+.form-btn{
+  width:100%;padding:14px;background:var(--accent);color:var(--bg);
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+  letter-spacing:0.16em;border:none;cursor:pointer;
+  transition:all 0.22s;text-transform:uppercase;margin-top:4px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.form-btn:hover{background:var(--ink);}
+.form-btn:disabled{opacity:0.5;cursor:not-allowed;}
+.form-divider{display:flex;align-items:center;gap:14px;margin:22px 0;}
+.form-divider::before,.form-divider::after{content:'';flex:1;height:1px;background:var(--rule);}
+.form-divider span{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--dim);letter-spacing:0.1em;}
+.form-link{color:var(--accent);text-decoration:none;font-size:13px;transition:opacity 0.2s;}
+.form-link:hover{opacity:0.7;}
+.form-toggle{text-align:center;font-size:13px;color:var(--muted);margin-top:20px;}
+.form-error{
+  background:rgba(232,64,42,0.06);border:1px solid rgba(232,64,42,0.2);
+  padding:11px 14px;font-size:12.5px;color:var(--red);margin-bottom:16px;
+  display:none;font-family:'DM Sans',sans-serif;
+}
+.form-success{
+  background:rgba(45,106,79,0.06);border:1px solid rgba(45,106,79,0.2);
+  padding:11px 14px;font-size:12.5px;color:var(--green);margin-bottom:16px;
+  display:none;font-family:'DM Sans',sans-serif;
+}
+.form-rule{height:1px;background:var(--rule);margin:28px 0;}
+.spinner{
+  width:14px;height:14px;border:2px solid rgba(245,240,232,0.3);
+  border-top-color:#F5F0E8;border-radius:50%;
+  animation:spin 0.7s linear infinite;display:none;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* TABS */
+.auth-tabs{display:flex;gap:0;margin-bottom:32px;border-bottom:1px solid var(--rule);}
+.auth-tab{
+  flex:1;padding:10px;text-align:center;
+  font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.14em;
+  color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;
+  margin-bottom:-1px;transition:all 0.2s;text-transform:uppercase;
+}
+.auth-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.auth-tab:hover:not(.active){color:var(--ink);}
+
+/* ROLE SELECTOR */
+.role-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px;}
+.role-card{
+  padding:10px 8px;border:1px solid var(--rule);text-align:center;
+  cursor:pointer;transition:all 0.2s;
+}
+.role-card:hover{border-color:var(--accent);}
+.role-card.selected{border-color:var(--accent);background:rgba(27,58,107,0.05);}
+.role-icon{font-size:18px;margin-bottom:4px;}
+.role-name{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;}
+
+@media(max-width:768px){
+  .auth-shell{grid-template-columns:1fr;}
+  .auth-left{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="auth-shell">
+  <!-- LEFT -->
+  <div class="auth-left">
+    <canvas id="mini-neural"></canvas>
+    <div class="auth-brand">
+      <a href="../axon_ai_real_time_global_intelligence/code.html" class="auth-logo">AXON AI</a>
+      <div class="auth-tagline">Enterprise Intelligence Platform</div>
+    </div>
+    <div class="auth-quote">
+      <p class="auth-quote-text">"The first time an enterprise truly thinks in real time."</p>
+      <div class="auth-quote-attr">— AXON AI Research Team, 2025</div>
+      <div class="auth-stats">
+        <div><div class="auth-stat-val" id="left-q">47K+</div><div class="auth-stat-label">Queries/day</div></div>
+        <div><div class="auth-stat-val">14</div><div class="auth-stat-label">AI Agents</div></div>
+        <div><div class="auth-stat-val">99.99%</div><div class="auth-stat-label">Uptime</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-signin" onclick="switchTab('signin')">SIGN IN</div>
+        <div class="auth-tab" id="tab-signup" onclick="switchTab('signup')">CREATE ACCOUNT</div>
+      </div>
+
+      <!-- ERROR / SUCCESS -->
+      <div class="form-error" id="form-error"></div>
+      <div class="form-success" id="form-success"></div>
+
+      <!-- SIGN IN FORM -->
+      <div id="signin-form">
+        <h1 class="auth-form-title">Welcome<br/>back.</h1>
+        <p class="auth-form-sub">Sign in to your AXON AI workspace.</p>
+
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input class="form-input" type="email" id="si-email" placeholder="you@company.com" autocomplete="email"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" id="si-password" placeholder="••••••••" autocomplete="current-password"/>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:20px;">
+          <a href="#" class="form-link" onclick="showMagicLink()">Forgot password?</a>
+        </div>
+        <button class="form-btn" id="signin-btn" onclick="signIn()">
+          <span id="signin-text">SIGN IN →</span>
+          <div class="spinner" id="signin-spinner"></div>
+        </button>
+
+        <div class="form-divider"><span>OR</span></div>
+
+        <button class="form-btn" style="background:var(--bg2);color:var(--accent);border:1px solid var(--rule);" onclick="signInMagicLink()">
+          ✉ SIGN IN WITH MAGIC LINK
+        </button>
+
+        <div class="form-rule"></div>
+        <div class="form-toggle">Don't have an account? <a href="#" class="form-link" onclick="switchTab('signup')">Create one →</a></div>
+      </div>
+
+      <!-- SIGN UP FORM -->
+      <div id="signup-form" style="display:none;">
+        <h1 class="auth-form-title">Join<br/>AXON AI.</h1>
+        <p class="auth-form-sub">Create your enterprise workspace account.</p>
+
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" type="text" id="su-name" placeholder="Your full name"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Work Email</label>
+          <input class="form-input" type="email" id="su-email" placeholder="you@company.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" id="su-password" placeholder="Min 8 characters"/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="margin-bottom:10px;">Your Role</label>
+          <div class="role-grid">
+            <div class="role-card selected" data-role="admin" onclick="selectRole(this,'admin')">
+              <div class="role-icon">🏢</div><div class="role-name">Admin</div>
+            </div>
+            <div class="role-card" data-role="manager" onclick="selectRole(this,'manager')">
+              <div class="role-icon">👔</div><div class="role-name">Manager</div>
+            </div>
+            <div class="role-card" data-role="viewer" onclick="selectRole(this,'viewer')">
+              <div class="role-icon">👁️</div><div class="role-name">Viewer</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="form-btn" id="signup-btn" onclick="signUp()">
+          <span id="signup-text">CREATE ACCOUNT →</span>
+          <div class="spinner" id="signup-spinner"></div>
+        </button>
+        <div class="form-rule"></div>
+        <div class="form-toggle">Already have an account? <a href="#" class="form-link" onclick="switchTab('signin')">Sign in →</a></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+// Update these with your Supabase project values
+const SUPABASE_URL = window.SUPABASE_URL || 'https://your-project.supabase.co';
+const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'your-anon-key-here';
+const DASHBOARD_URL = '../axon_ai_real_time_global_intelligence/code.html';
+
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let selectedRole = 'admin';
+
+// ── CHECK IF ALREADY LOGGED IN ────────────────────────────────────────────────
+(async () => {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) window.location.href = DASHBOARD_URL;
+})();
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.getElementById('signin-form').style.display = tab === 'signin' ? 'block' : 'none';
+  document.getElementById('signup-form').style.display = tab === 'signup' ? 'block' : 'none';
+  document.getElementById('tab-signin').classList.toggle('active', tab === 'signin');
+  document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+  clearMessages();
+}
+
+function selectRole(el, role) {
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedRole = role;
+}
+
+// ── MESSAGES ──────────────────────────────────────────────────────────────────
+function showError(msg) {
+  const el = document.getElementById('form-error');
+  el.textContent = msg; el.style.display = 'block';
+  document.getElementById('form-success').style.display = 'none';
+}
+function showSuccess(msg) {
+  const el = document.getElementById('form-success');
+  el.textContent = msg; el.style.display = 'block';
+  document.getElementById('form-error').style.display = 'none';
+}
+function clearMessages() {
+  document.getElementById('form-error').style.display = 'none';
+  document.getElementById('form-success').style.display = 'none';
+}
+function setLoading(prefix, loading) {
+  document.getElementById(prefix+'-text').style.display = loading ? 'none' : 'block';
+  document.getElementById(prefix+'-spinner').style.display = loading ? 'block' : 'none';
+  document.getElementById(prefix+'-btn').disabled = loading;
+}
+
+// ── SIGN IN ───────────────────────────────────────────────────────────────────
+async function signIn() {
+  const email = document.getElementById('si-email').value.trim();
+  const password = document.getElementById('si-password').value;
+  if (!email || !password) { showError('Please fill in all fields.'); return; }
+  setLoading('signin', true); clearMessages();
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    showSuccess('Signed in! Redirecting to dashboard...');
+    setTimeout(() => window.location.href = DASHBOARD_URL, 800);
+  } catch(e) {
+    showError(e.message || 'Sign in failed. Check your credentials.');
+    setLoading('signin', false);
+  }
+}
+
+// ── MAGIC LINK ────────────────────────────────────────────────────────────────
+async function signInMagicLink() {
+  const email = document.getElementById('si-email').value.trim();
+  if (!email) { showError('Enter your email address first.'); return; }
+  clearMessages();
+  try {
+    const { error } = await sb.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: 'http://localhost:8080/stitch_lumina_enterprise_ecosystem/axon_ai_real_time_global_intelligence/code.html' }
+    });
+    if (error) throw error;
+    showSuccess('✉ Magic link sent! Check your email inbox.');
+  } catch(e) {
+    showError(e.message || 'Failed to send magic link.');
+  }
+}
+
+// ── SIGN UP ───────────────────────────────────────────────────────────────────
+async function signUp() {
+  const name     = document.getElementById('su-name').value.trim();
+  const email    = document.getElementById('su-email').value.trim();
+  const password = document.getElementById('su-password').value;
+  if (!name || !email || !password) { showError('Please fill in all fields.'); return; }
+  if (password.length < 8) { showError('Password must be at least 8 characters.'); return; }
+  setLoading('signup', true); clearMessages();
+  try {
+    const { data, error } = await sb.auth.signUp({
+      email, password,
+      options: {
+        data: { full_name: name, role: selectedRole },
+        emailRedirectTo: 'http://localhost:8080/stitch_lumina_enterprise_ecosystem/axon_ai_real_time_global_intelligence/code.html'
+      }
+    });
+    if (error) throw error;
+    if (data.user && !data.session) {
+      showSuccess('✉ Check your email to confirm your account, then sign in.');
+      setLoading('signup', false);
+    } else {
+      showSuccess('Account created! Redirecting...');
+      setTimeout(() => window.location.href = DASHBOARD_URL, 800);
+    }
+  } catch(e) {
+    showError(e.message || 'Sign up failed.');
+    setLoading('signup', false);
+  }
+}
+
+// ── ENTER KEY ─────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (document.getElementById('signin-form').style.display !== 'none') signIn();
+    else signUp();
+  }
+});
+
+// ── MINI NEURAL ANIMATION (left panel) ───────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('mini-neural');
+  const ctx = canvas.getContext('2d');
+  let W, H, nodes = [], particles = [];
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+    nodes = [];
+    const cx = W/2, cy = H/2;
+    const R = [0, W*0.16, W*0.32];
+    const counts = [1, 6, 7];
+    counts.forEach((count, ring) => {
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2 - Math.PI/2;
+        nodes.push({
+          x: cx + Math.cos(angle) * R[ring],
+          y: cy + Math.sin(angle) * R[ring],
+          r: ring === 0 ? 14 : ring === 1 ? 8 : 6,
+          ring, pulse: Math.random()
+        });
+      }
+    });
+  }
+
+  const EDGES = [];
+  setTimeout(() => {
+    nodes.forEach((n, i) => {
+      if (n.ring === 1) EDGES.push([0, i]);
+      if (n.ring === 2) EDGES.push([Math.floor(Math.random()*6)+1, i]);
+    });
+  }, 100);
+
+  function spawnParticle() {
+    if (!EDGES.length) return;
+    const [ai, bi] = EDGES[Math.floor(Math.random()*EDGES.length)];
+    const a = nodes[ai], b = nodes[bi];
+    if (!a || !b) return;
+    particles.push({ x:a.x, y:a.y, tx:b.x, ty:b.y, t:0, speed:0.012+Math.random()*0.01 });
+  }
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    if (!nodes.length) return;
+    // Edges
+    EDGES.forEach(([ai,bi]) => {
+      const a=nodes[ai], b=nodes[bi];
+      if(!a||!b)return;
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+      ctx.strokeStyle='rgba(100,140,200,0.2)'; ctx.lineWidth=0.8; ctx.stroke();
+    });
+    // Particles
+    particles = particles.filter(p=>p.t<1);
+    particles.forEach(p => {
+      p.t += p.speed;
+      const e = p.t<0.5?2*p.t*p.t:-1+(4-2*p.t)*p.t;
+      const x = p.x+(p.tx-p.x)*e, y = p.y+(p.ty-p.y)*e;
+      ctx.beginPath(); ctx.arc(x,y,2.5,0,Math.PI*2);
+      ctx.fillStyle='rgba(232,64,42,0.8)'; ctx.fill();
+    });
+    // Nodes
+    nodes.forEach(n => {
+      n.pulse = (n.pulse+0.008)%1;
+      ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fillStyle = n.ring===0?'#E8402A':n.ring===1?'rgba(100,149,237,0.85)':'rgba(94,191,140,0.8)';
+      ctx.fill();
+      if(n.ring===0) {
+        ctx.beginPath(); ctx.arc(n.x,n.y,n.r+6+n.pulse*12,0,Math.PI*2);
+        ctx.strokeStyle=`rgba(232,64,42,${0.4*(1-n.pulse)})`; ctx.lineWidth=1; ctx.stroke();
+      }
+    });
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  setInterval(spawnParticle, 300);
+  function loop() { draw(); requestAnimationFrame(loop); }
+  loop();
+})();
+</script>
+</body>
+</html>

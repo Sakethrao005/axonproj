@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | Knowledge Base</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="../axon-theme.css" rel="stylesheet"/>
+<style>
+.upload-zone{border:2px dashed var(--rule);padding:32px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--bg);}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--accent);background:rgba(27,58,107,0.03);}
+.doc-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);transition:all 0.2s;}
+.doc-item:hover{background:rgba(27,58,107,0.02);}
+.doc-item:last-child{border-bottom:none;}
+.kb-answer{padding:16px 18px;border:1px solid var(--accent);border-left:3px solid var(--accent);background:rgba(27,58,107,0.03);margin-bottom:14px;}
+.src-item{padding:12px 14px;border:1px solid var(--rule);margin-bottom:8px;transition:border-color 0.2s;}
+.src-item:hover{border-color:var(--accent);}
+.example-chip{display:inline-block;padding:5px 12px;border:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);cursor:pointer;transition:all 0.2s;margin:3px;}
+.example-chip:hover{border-color:var(--accent);color:var(--accent);}
+</style>
+</head>
+<script src="../auth/axon-config.js"></script>
+<script src="../auth/axon-auth-guard.js"></script>
+<body>
+<div class="ax-shell">
+  <aside class="ax-sidebar">
+    <div class="ax-sidebar-logo">AXON</div>
+    <div class="ax-sidebar-section">Overview</div>
+    <a class="ax-nav-item" href="../command_center/code.html"><span class="ax-nav-icon">◈</span>Command Center</a>
+    <a class="ax-nav-item" href="../orchestration_view/code.html"><span class="ax-nav-icon">◌</span>Orchestration</a>
+    <a class="ax-nav-item" href="../system_logs/code.html"><span class="ax-nav-icon">▸</span>System Logs</a>
+    <div class="ax-sidebar-section" style="margin-top:16px;">Core Agents</div>
+    <a class="ax-nav-item" href="../agent_chat/code.html"><span class="ax-nav-icon">◎</span>Agent Chat</a>
+    <a class="ax-nav-item active" href="../knowledge_base/code.html"><span class="ax-nav-icon">◉</span>Knowledge Base</a>
+    <a class="ax-nav-item" href="../voice_copilot/code.html"><span class="ax-nav-icon">◈</span>Voice Copilot</a>
+    <a class="ax-nav-item" href="../workflow_engine/code.html"><span class="ax-nav-icon">◆</span>Workflow Engine</a>
+    <a class="ax-nav-item" href="../executive_assistant/code.html"><span class="ax-nav-icon">◇</span>Exec Assistant</a>
+    <a class="ax-nav-item" href="../ai_receptionist/code.html"><span class="ax-nav-icon">○</span>AI Receptionist</a>
+    <a class="ax-nav-item" href="../productivity_suite/code.html"><span class="ax-nav-icon">▷</span>Productivity</a>
+    <div class="ax-sidebar-section" style="margin-top:16px;">Specialists</div>
+    <a class="ax-nav-item" href="../data_analyst/code.html"><span class="ax-nav-icon">📊</span>Data Analyst</a>
+    <a class="ax-nav-item" href="../compliance_risk/code.html"><span class="ax-nav-icon">🛡️</span>Compliance</a>
+    <a class="ax-nav-item" href="../sales_crm/code.html"><span class="ax-nav-icon">🎯</span>Sales & CRM</a>
+    <a class="ax-nav-item" href="../it_support/code.html"><span class="ax-nav-icon">🧑‍💻</span>IT Support</a>
+    <a class="ax-nav-item" href="../hr_onboarding/code.html"><span class="ax-nav-icon">🎓</span>HR & Onboarding</a>
+    <a class="ax-nav-item" href="../translator/code.html"><span class="ax-nav-icon">🌐</span>Translator</a>
+    <a class="ax-nav-item" href="../finance_forecasting/code.html"><span class="ax-nav-icon">📈</span>Finance</a>
+    <div class="ax-sidebar-footer"><span class="ax-pulse" style="background:var(--green);"></span>ALL SYSTEMS OPERATIONAL</div>
+  </aside>
+
+  <main class="ax-main">
+    <div class="ax-header">
+      <div><div class="ax-header-title">Knowledge Base</div><div class="ax-header-sub">Upload documents · Real RAG search · Persistent index</div></div>
+      <a href="../axon_ai_real_time_global_intelligence/code.html" class="ax-btn ax-btn-ghost">← HOME</a>
+    </div>
+
+    <div class="ax-content">
+      <div class="ax-grid-2" style="grid-template-columns:1.6fr 1fr;gap:20px;">
+
+        <!-- LEFT: SEARCH -->
+        <div>
+          <div class="ax-card" style="margin-bottom:20px;">
+            <div class="ax-card-header"><span class="ax-card-title">Semantic Search</span><span class="ax-badge green" id="chunks-badge">Loading...</span></div>
+            <div class="ax-card-body">
+              <div style="display:flex;gap:10px;margin-bottom:12px;">
+                <input class="ax-input" id="kb-query" placeholder="Ask anything across your knowledge base..." style="font-size:13px;flex:1;"/>
+                <button class="ax-btn ax-btn-primary" id="kb-search-btn">SEARCH</button>
+              </div>
+              <div style="margin-bottom:0;">
+                <span class="example-chip" data-q="What were the key findings from Q3?">Q3 findings</span>
+                <span class="example-chip" data-q="What is our AI security policy?">Security policy</span>
+                <span class="example-chip" data-q="What is the leave policy?">Leave policy</span>
+                <span class="example-chip" data-q="What is on the 2026 product roadmap?">2026 roadmap</span>
+              </div>
+            </div>
+          </div>
+          <div id="kb-results">
+            <div class="f-mono" style="font-size:10px;color:var(--muted);letter-spacing:0.15em;padding:20px 0;text-align:center;">Search results appear here</div>
+          </div>
+        </div>
+
+        <!-- RIGHT: UPLOAD + DOCS -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+
+          <!-- Upload -->
+          <div class="ax-card">
+            <div class="ax-card-header"><span class="ax-card-title">Upload Document</span></div>
+            <div class="ax-card-body">
+              <div class="upload-zone" id="upload-zone">
+                <div style="font-size:24px;margin-bottom:10px;">📄</div>
+                <div style="font-size:13px;color:var(--muted);margin-bottom:4px;">Drop files here or click to browse</div>
+                <div class="f-mono" style="font-size:10px;color:var(--dim);">PDF, TXT, MD — Max 10MB</div>
+                <input type="file" id="file-input" accept=".pdf,.txt,.md,.markdown" style="display:none;" multiple/>
+              </div>
+              <div id="upload-progress" style="display:none;margin-top:12px;">
+                <div class="ax-progress"><div class="ax-progress-fill" id="up-fill" style="width:0%;"></div></div>
+                <div class="f-mono" style="font-size:10px;color:var(--muted);margin-top:6px;" id="up-status">Uploading...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Documents list -->
+          <div class="ax-card" style="flex:1;">
+            <div class="ax-card-header"><span class="ax-card-title">Indexed Documents</span><span class="ax-badge blue" id="doc-count">0 docs</span></div>
+            <div class="ax-card-body" id="docs-list">
+              <div class="f-mono" style="font-size:10px;color:var(--muted);text-align:center;padding:20px;">Loading...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../axon-config.js"></script>
+<script src="../axon-api.js"></script>
+<script>
+const FTYPE_ICONS = {pdf:'📕',text:'📄',markdown:'📝',md:'📝',txt:'📄'};
+
+async function loadDocs() {
+  try {
+    const docs = await AXON.getDocs();
+    const list = document.getElementById('docs-list');
+    const badge = document.getElementById('doc-count');
+    const chunksBadge = document.getElementById('chunks-badge');
+    const totalChunks = docs.reduce((s,d)=>s+(d.chunk_count||0),0);
+    badge.textContent = docs.length+' docs';
+    chunksBadge.textContent = totalChunks+' chunks indexed';
+
+    if (!docs.length) {
+      list.innerHTML = '<div class="f-mono" style="font-size:10px;color:var(--muted);text-align:center;padding:20px;">No documents yet — upload one above</div>';
+      return;
+    }
+    list.innerHTML = '';
+    docs.forEach(d => {
+      const icon = FTYPE_ICONS[d.file_type] || '📄';
+      const row = document.createElement('div');
+      row.className = 'doc-item';
+      row.innerHTML = `
+        <div style="font-size:18px;">${icon}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.title}</div>
+          <div class="f-mono" style="font-size:9px;color:var(--muted);">${d.chunk_count||0} chunks · ${new Date(d.created_at).toLocaleDateString()}</div>
+        </div>
+        <button onclick="deleteDoc('${d.id}',this)" style="background:none;border:none;cursor:pointer;color:var(--dim);font-size:13px;padding:4px;">🗑</button>`;
+      list.appendChild(row);
+    });
+  } catch(e) {
+    document.getElementById('docs-list').innerHTML='<div class="f-mono" style="font-size:10px;color:var(--red);text-align:center;padding:12px;">Backend offline</div>';
+  }
+}
+
+async function deleteDoc(id, btn) {
+  if(!confirm('Delete this document?')) return;
+  btn.textContent='...';
+  try { await AXON.deleteDoc(id); loadDocs(); showToast('Document deleted','ok'); }
+  catch { showToast('Delete failed','err'); }
+}
+
+// Upload
+const zone = document.getElementById('upload-zone');
+const fileInput = document.getElementById('file-input');
+
+zone.onclick = () => fileInput.click();
+zone.ondragover = e => { e.preventDefault(); zone.classList.add('drag-over'); };
+zone.ondragleave = () => zone.classList.remove('drag-over');
+zone.ondrop = e => { e.preventDefault(); zone.classList.remove('drag-over'); uploadFiles(e.dataTransfer.files); };
+fileInput.onchange = () => uploadFiles(fileInput.files);
+
+async function uploadFiles(files) {
+  const prog = document.getElementById('upload-progress');
+  const fill = document.getElementById('up-fill');
+  const status = document.getElementById('up-status');
+  prog.style.display='block';
+
+  for(let i=0; i<files.length; i++) {
+    const f = files[i];
+    status.textContent = `Uploading ${f.name}...`;
+    fill.style.width = '30%';
+    try {
+      const res = await AXON.uploadDoc(f);
+      fill.style.width = '100%';
+      status.textContent = `✅ ${res.message}`;
+      showToast(`${f.name} — ${res.chunks} chunks`, 'ok');
+      await loadDocs();
+    } catch(e) {
+      status.textContent = `❌ Failed: ${e.message}`;
+      showToast('Upload failed', 'err');
+    }
+    fill.style.width = ((i+1)/files.length*100)+'%';
+  }
+  setTimeout(() => { prog.style.display='none'; fill.style.width='0%'; }, 3000);
+}
+
+// Search
+async function runSearch(query) {
+  if(!query.trim()) return;
+  const results = document.getElementById('kb-results');
+  results.innerHTML = `<div class="f-mono" style="font-size:11px;color:var(--accent);letter-spacing:0.12em;padding:16px 0;">SEARCHING ${document.getElementById('doc-count').textContent.toUpperCase()}...</div>`;
+
+  try {
+    const res = await AXON.searchKnowledge(query);
+
+    if (!res.sources || res.sources.length === 0) {
+      results.innerHTML = `<div class="f-mono" style="font-size:11px;color:var(--muted);padding:16px 0;">${res.answer}</div>`;
+      return;
+    }
+
+    let html = `<div class="kb-answer">
+      <div class="f-mono" style="font-size:9px;color:var(--accent);letter-spacing:0.15em;margin-bottom:8px;">AI ANSWER · ${(res.confidence*100).toFixed(0)}% CONFIDENCE · ${res.latency_ms}ms · ${res.chunks_searched} chunks searched</div>
+      <div style="font-size:13px;line-height:1.75;">${mdToHtml(res.answer)}</div>
+    </div>
+    <div class="f-mono" style="font-size:10px;color:var(--muted);letter-spacing:0.15em;margin-bottom:10px;text-transform:uppercase;">Source Documents</div>`;
+
+    res.sources.forEach(s => {
+      html += `<div class="src-item">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:13px;font-weight:600;">📄 ${s.title}</span>
+          <span class="ax-badge green">${Math.round(s.relevance*100)}% match</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.65;">${s.snippet}</div>
+        <div class="f-mono" style="font-size:9px;color:var(--dim);margin-top:6px;">${s.path||''}</div>
+      </div>`;
+    });
+
+    results.innerHTML = html;
+    showToast(`Found ${res.sources.length} sources`, 'ok');
+  } catch(e) {
+    results.innerHTML = `<div class="f-mono" style="font-size:11px;color:var(--red);padding:16px 0;">⚠️ Backend offline — run ./start.sh</div>`;
+    showToast('Backend offline','err');
+  }
+}
+
+document.getElementById('kb-search-btn').onclick = () => runSearch(document.getElementById('kb-query').value);
+document.getElementById('kb-query').onkeydown = e => { if(e.key==='Enter') runSearch(e.target.value); };
+document.querySelectorAll('.example-chip').forEach(c => {
+  c.onclick = () => { document.getElementById('kb-query').value=c.dataset.q; runSearch(c.dataset.q); };
+});
+
+loadDocs();
+</script>
+<script>document.addEventListener('DOMContentLoaded',()=>injectNav('knowledge_base'));</script>
+</body>
+</html>

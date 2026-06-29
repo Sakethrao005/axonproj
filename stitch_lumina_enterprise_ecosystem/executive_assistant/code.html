@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | Executive Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="../axon-theme.css" rel="stylesheet"/>
+<style>
+.cal-event{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--rule);}
+.cal-event:last-child{border-bottom:none;}
+.cal-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);width:48px;flex-shrink:0;margin-top:2px;}
+.cal-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+.email-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);cursor:pointer;transition:background 0.2s;}
+.email-item:hover{background:rgba(27,58,107,0.02);}
+.email-item:last-child{border-bottom:none;}
+.email-avatar{width:32px;height:32px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;flex-shrink:0;}
+.task-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule);}
+.task-item:last-child{border-bottom:none;}
+.task-check{width:18px;height:18px;border:1px solid var(--rule);flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:10px;transition:all 0.2s;}
+.task-check.done{background:var(--green);border-color:var(--green);color:var(--bg);}
+.task-title.done{text-decoration:line-through;color:var(--muted);}
+</style>
+</head>
+<script src="../auth/axon-config.js"></script>
+<script src="../auth/axon-auth-guard.js"></script>
+<body>
+
+<div class="ax-shell">
+  <aside class="ax-sidebar">
+    <div class="ax-sidebar-logo">AXON</div>
+    <div class="ax-sidebar-section">Overview</div>
+    <a class="ax-nav-item" href="../command_center/code.html"><span class="ax-nav-icon">◈</span>Command Center</a>
+    <a class="ax-nav-item" href="../orchestration_view/code.html"><span class="ax-nav-icon">◌</span>Orchestration</a>
+    <a class="ax-nav-item" href="../system_logs/code.html"><span class="ax-nav-icon">▸</span>System Logs</a>
+    <div class="ax-sidebar-section" style="margin-top:20px;">Agents</div>
+    <a class="ax-nav-item" href="../agent_chat/code.html"><span class="ax-nav-icon">◎</span>Agent Chat</a>
+    <a class="ax-nav-item" href="../agent_chat/code.html" style="padding-left:48px;font-size:11.5px;"><span style="color:var(--gold);">+7</span> Specialists</a>
+    <a class="ax-nav-item" href="../knowledge_base/code.html"><span class="ax-nav-icon">◉</span>Knowledge Base</a>
+    <a class="ax-nav-item" href="../voice_copilot/code.html"><span class="ax-nav-icon">◈</span>Voice Copilot</a>
+    <a class="ax-nav-item" href="../workflow_engine/code.html"><span class="ax-nav-icon">◆</span>Workflow Engine</a>
+    <a class="ax-nav-item active" href="../executive_assistant/code.html"><span class="ax-nav-icon">◇</span>Exec Assistant</a>
+    <a class="ax-nav-item" href="../ai_receptionist/code.html"><span class="ax-nav-icon">○</span>AI Receptionist</a>
+    <a class="ax-nav-item" href="../productivity_suite/code.html"><span class="ax-nav-icon">▷</span>Productivity</a>
+        <div class="ax-sidebar-section" style="margin-top:20px;">Specialists</div>
+    <a class="ax-nav-item" href="../data_analyst/code.html"><span class="ax-nav-icon">📊</span>Data Analyst</a>
+    <a class="ax-nav-item" href="../compliance_risk/code.html"><span class="ax-nav-icon">🛡️</span>Compliance</a>
+    <a class="ax-nav-item" href="../sales_crm/code.html"><span class="ax-nav-icon">🎯</span>Sales & CRM</a>
+    <a class="ax-nav-item" href="../it_support/code.html"><span class="ax-nav-icon">🧑‍💻</span>IT Support</a>
+    <a class="ax-nav-item" href="../hr_onboarding/code.html"><span class="ax-nav-icon">🎓</span>HR & Onboarding</a>
+    <a class="ax-nav-item" href="../translator/code.html"><span class="ax-nav-icon">🌐</span>Translator</a>
+    <a class="ax-nav-item" href="../finance_forecasting/code.html"><span class="ax-nav-icon">📈</span>Finance</a>
+    <div class="ax-sidebar-footer">
+      <span class="ax-pulse" style="background:var(--green);"></span>
+      ALL SYSTEMS OPERATIONAL
+    </div>
+  </aside>
+
+  <main class="ax-main">
+    <div class="ax-header">
+      <div>
+        <div class="ax-header-title">Executive Assistant</div>
+        <div class="ax-header-sub" id="exec-date">Today's briefing</div>
+      </div>
+      <a href="../axon_ai_real_time_global_intelligence/code.html" class="ax-btn ax-btn-ghost">← HOME</a>
+    </div>
+
+    <div class="ax-content">
+      <div class="ax-grid-2" style="margin-bottom:16px;">
+        <div class="ax-card">
+          <div class="ax-card-header"><span class="ax-card-title">Today's Calendar</span><span class="ax-badge blue" id="cal-date">—</span></div>
+          <div class="ax-card-body" id="cal-events"></div>
+        </div>
+        <div class="ax-card">
+          <div class="ax-card-header"><span class="ax-card-title">Priority Inbox</span><span class="ax-badge gold" id="unread-badge">— Unread</span></div>
+          <div class="ax-card-body" id="email-list"></div>
+        </div>
+      </div>
+
+      <div class="ax-grid-2">
+        <div class="ax-card">
+          <div class="ax-card-header"><span class="ax-card-title">Action Items</span></div>
+          <div class="ax-card-body" id="task-list">
+            <div class="task-item"><div class="task-check" data-id="1">✓</div><div class="task-title" style="flex:1;font-size:12.5px;">Review Q4 budget proposal</div><span class="ax-badge red">high</span></div>
+            <div class="task-item"><div class="task-check done" data-id="2">✓</div><div class="task-title done" style="flex:1;font-size:12.5px;">Sign off on hiring — 3 engineers</div><span class="ax-badge red">high</span></div>
+            <div class="task-item"><div class="task-check" data-id="3">✓</div><div class="task-title" style="flex:1;font-size:12.5px;">Approve marketing campaign assets</div><span class="ax-badge gold">med</span></div>
+            <div class="task-item"><div class="task-check" data-id="4">✓</div><div class="task-title" style="flex:1;font-size:12.5px;">Respond to board update request</div><span class="ax-badge red">high</span></div>
+            <div class="task-item"><div class="task-check done" data-id="5">✓</div><div class="task-title done" style="flex:1;font-size:12.5px;">1:1 prep for PM lead</div><span class="ax-badge green">low</span></div>
+          </div>
+        </div>
+
+        <div class="ax-card">
+          <div class="ax-card-header"><span class="ax-card-title">Ask Exec Assistant</span></div>
+          <div class="ax-card-body" style="display:flex;flex-direction:column;gap:10px;">
+            <textarea class="ax-textarea" id="exec-input" rows="3" placeholder="Draft an email, summarize briefings, schedule meetings..."></textarea>
+            <button class="ax-btn ax-btn-primary" id="exec-btn">GENERATE →</button>
+            <div id="exec-output" style="display:none;background:var(--bg);border:1px solid var(--rule);padding:14px;font-size:12.5px;line-height:1.75;max-height:220px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../axon-config.js"></script>
+<script src="../axon-api.js"></script>
+<script>
+async function loadExecData() {
+  try {
+    const [schedule, emails] = await Promise.all([AXON.schedule(), AXON.emails()]);
+    document.getElementById('exec-date').textContent = "Today's briefing — " + schedule.date;
+    document.getElementById('cal-date').textContent = schedule.date.split(',')[0];
+
+    const calBox = document.getElementById('cal-events');
+    calBox.innerHTML = '';
+    schedule.events.forEach(e => {
+      calBox.innerHTML += `<div class="cal-event">
+        <div class="cal-time">${e.time}</div>
+        <div class="cal-dot" style="background:${e.color};"></div>
+        <div><div style="font-size:13px;font-weight:600;">${e.title}</div><div style="font-size:11px;color:var(--muted);">${e.location} · ${e.attendees} people</div></div>
+      </div>`;
+    });
+
+    const unread = emails.filter(e=>e.unread).length;
+    document.getElementById('unread-badge').textContent = unread + ' Unread';
+
+    const emailBox = document.getElementById('email-list');
+    emailBox.innerHTML = '';
+    emails.forEach(e => {
+      emailBox.innerHTML += `<div class="email-item">
+        <div class="email-avatar" style="background:rgba(27,58,107,0.1);color:var(--accent);">${e.initials}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-size:13px;font-weight:600;">${e.from}</span>
+            <span class="f-mono" style="font-size:10px;color:var(--dim);">${e.time}</span>
+          </div>
+          <div style="font-size:12px;color:var(--ink2);">${e.subject}</div>
+          <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${e.preview}</div>
+        </div>
+        ${e.unread?'<div style="width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:4px;flex-shrink:0;"></div>':''}
+      </div>`;
+    });
+  } catch(e) {
+    document.getElementById('exec-date').textContent = "Today's briefing — backend offline";
+  }
+}
+
+document.querySelectorAll('.task-check').forEach(chk => {
+  chk.onclick = () => {
+    chk.classList.toggle('done');
+    const title = chk.nextElementSibling;
+    title.classList.toggle('done');
+  };
+});
+
+document.getElementById('exec-btn').onclick = async () => {
+  const input = document.getElementById('exec-input');
+  const output = document.getElementById('exec-output');
+  if (!input.value.trim()) return;
+  output.style.display = 'block';
+  output.innerHTML = '<span class="f-mono" style="font-size:11px;color:var(--accent);">Thinking...</span>';
+  try {
+    const res = await AXON.chat('exec', [{role:'user', content: input.value}]);
+    output.innerHTML = res.response.replace(/\n/g,'<br/>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+    showToast(`Exec Assistant · ${res.latency_ms}ms`, 'ok');
+  } catch(e) {
+    output.innerHTML = '⚠️ Backend offline — start it with ./start.sh';
+    showToast('Backend offline', 'err');
+  }
+};
+
+loadExecData();
+</script>
+<script>document.addEventListener('DOMContentLoaded', function() { injectNav('executive_assistant'); });</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AXON AI | System Logs</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="../axon-theme.css" rel="stylesheet"/>
+<style>
+.log-console{background:var(--ink);border:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11.5px;max-height:520px;overflow-y:auto;padding:14px;}
+.log-line{display:flex;gap:14px;padding:3.5px 0;border-bottom:1px solid rgba(245,240,232,0.04);animation:logIn 0.25s ease;}
+@keyframes logIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+.log-time{color:#6B6355;flex-shrink:0;width:64px;}
+.log-level{flex-shrink:0;width:40px;font-weight:600;}
+.log-level.INFO{color:#7DA3D9;}.log-level.OK{color:#5EBF8C;}.log-level.WARN{color:#E0B04C;}.log-level.ERR{color:#F0747D;}
+.log-agent{color:#B49AE0;flex-shrink:0;min-width:120px;}
+.log-msg{color:#C9C4B8;flex:1;}
+.level-tab{padding:5px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;border:1px solid var(--rule);cursor:pointer;transition:all 0.2s;text-transform:uppercase;}
+.level-tab.active{background:var(--accent);color:var(--bg);border-color:var(--accent);}
+</style>
+</head>
+<script src="../auth/axon-config.js"></script>
+<script src="../auth/axon-auth-guard.js"></script>
+<body>
+<div class="ax-shell">
+  <aside class="ax-sidebar">
+    <div class="ax-sidebar-logo">AXON</div>
+    <div class="ax-sidebar-section">Overview</div>
+    <a class="ax-nav-item" href="../command_center/code.html"><span class="ax-nav-icon">◈</span>Command Center</a>
+    <a class="ax-nav-item" href="../orchestration_view/code.html"><span class="ax-nav-icon">◌</span>Orchestration</a>
+    <a class="ax-nav-item active" href="../system_logs/code.html"><span class="ax-nav-icon">▸</span>System Logs</a>
+    <div class="ax-sidebar-section" style="margin-top:16px;">Core Agents</div>
+    <a class="ax-nav-item" href="../agent_chat/code.html"><span class="ax-nav-icon">◎</span>Agent Chat</a>
+    <a class="ax-nav-item" href="../knowledge_base/code.html"><span class="ax-nav-icon">◉</span>Knowledge Base</a>
+    <a class="ax-nav-item" href="../voice_copilot/code.html"><span class="ax-nav-icon">◈</span>Voice Copilot</a>
+    <a class="ax-nav-item" href="../workflow_engine/code.html"><span class="ax-nav-icon">◆</span>Workflow Engine</a>
+    <a class="ax-nav-item" href="../executive_assistant/code.html"><span class="ax-nav-icon">◇</span>Exec Assistant</a>
+    <a class="ax-nav-item" href="../ai_receptionist/code.html"><span class="ax-nav-icon">○</span>AI Receptionist</a>
+    <a class="ax-nav-item" href="../productivity_suite/code.html"><span class="ax-nav-icon">▷</span>Productivity</a>
+    <div class="ax-sidebar-section" style="margin-top:16px;">Specialists</div>
+    <a class="ax-nav-item" href="../data_analyst/code.html"><span class="ax-nav-icon">📊</span>Data Analyst</a>
+    <a class="ax-nav-item" href="../compliance_risk/code.html"><span class="ax-nav-icon">🛡️</span>Compliance</a>
+    <a class="ax-nav-item" href="../sales_crm/code.html"><span class="ax-nav-icon">🎯</span>Sales & CRM</a>
+    <a class="ax-nav-item" href="../it_support/code.html"><span class="ax-nav-icon">🧑‍💻</span>IT Support</a>
+    <a class="ax-nav-item" href="../hr_onboarding/code.html"><span class="ax-nav-icon">🎓</span>HR & Onboarding</a>
+    <a class="ax-nav-item" href="../translator/code.html"><span class="ax-nav-icon">🌐</span>Translator</a>
+    <a class="ax-nav-item" href="../finance_forecasting/code.html"><span class="ax-nav-icon">📈</span>Finance</a>
+    <div class="ax-sidebar-footer"><span class="ax-pulse" style="background:var(--green);"></span>ALL SYSTEMS OPERATIONAL</div>
+  </aside>
+
+  <main class="ax-main">
+    <div class="ax-header">
+      <div><div class="ax-header-title">System Logs</div><div class="ax-header-sub">Live DB log stream · All 14 agents · Real-time updates</div></div>
+      <a href="../axon_ai_real_time_global_intelligence/code.html" class="ax-btn ax-btn-ghost">← HOME</a>
+    </div>
+    <div class="ax-content">
+      <div class="ax-card">
+        <div class="ax-card-header">
+          <span class="ax-card-title">Live Feed</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="level-tab active" data-level="all">ALL</button>
+            <button class="level-tab" data-level="INFO">INFO</button>
+            <button class="level-tab" data-level="OK">OK</button>
+            <button class="level-tab" data-level="WARN">WARN</button>
+            <button class="level-tab" data-level="ERR">ERR</button>
+            <span class="ax-badge green" id="live-badge" style="margin-left:6px;">● LIVE</span>
+            <span class="f-mono" style="font-size:9px;color:var(--muted);" id="log-count">0 entries</span>
+          </div>
+        </div>
+        <div class="ax-card-body" style="padding:0;">
+          <div class="log-console" id="log-console">
+            <div style="color:#6B6355;text-align:center;padding:20px;">Connecting to log stream...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../axon-config.js"></script>
+<script src="../axon-api.js"></script>
+<script>
+let allLogs = [];
+let filter = 'all';
+let seenIds = new Set();
+
+function renderLogs() {
+  const filtered = filter==='all' ? allLogs : allLogs.filter(l=>l.level===filter);
+  const console_ = document.getElementById('log-console');
+  console_.innerHTML = '';
+  filtered.forEach(l => {
+    const line = document.createElement('div');
+    line.className = 'log-line';
+    const ts = l.logged_at ? new Date(l.logged_at).toLocaleTimeString() : '--:--:--';
+    line.innerHTML = `<span class="log-time">${ts}</span>
+      <span class="log-level ${l.level}">${l.level}</span>
+      <span class="log-agent">[${l.agent}]</span>
+      <span class="log-msg">${l.message}</span>`;
+    console_.appendChild(line);
+  });
+  document.getElementById('log-count').textContent = filtered.length+' entries';
+}
+
+async function fetchLogs() {
+  try {
+    const logs = await AXON.logs(100, filter==='all'?null:filter);
+    allLogs = logs;
+    renderLogs();
+    document.getElementById('live-badge').textContent = '● LIVE';
+    document.getElementById('live-badge').className = 'ax-badge green';
+  } catch {
+    document.getElementById('live-badge').textContent = '● OFFLINE';
+    document.getElementById('live-badge').className = 'ax-badge red';
+    if(!allLogs.length) {
+      document.getElementById('log-console').innerHTML = '<div style="color:#F0747D;text-align:center;padding:20px;font-family:JetBrains Mono,monospace;font-size:11px;">⚠️ Backend offline — run ./start.sh</div>';
+    }
+  }
+}
+
+document.querySelectorAll('.level-tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.level-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    filter = tab.dataset.level;
+    renderLogs();
+  };
+});
+
+fetchLogs();
+setInterval(fetchLogs, 4000);
+</script>
+<script>document.addEventListener('DOMContentLoaded',()=>injectNav('system_logs'));</script>
+</body>
+</html>
