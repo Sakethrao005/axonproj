@@ -6,6 +6,7 @@
 <title>AXON AI | Sign In</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400;1,700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="axon-config.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 :root{
@@ -184,7 +185,7 @@ body::after{
           <input class="form-input" type="password" id="si-password" placeholder="••••••••" autocomplete="current-password"/>
         </div>
         <div style="display:flex;justify-content:flex-end;margin-bottom:20px;">
-          <a href="#" class="form-link" onclick="showMagicLink()">Forgot password?</a>
+          <a href="#" class="form-link" onclick="alert('Password reset will be implemented next.'); return false;"></a>
         </div>
         <button class="form-btn" id="signin-btn" onclick="signIn()">
           <span id="signin-text">SIGN IN →</span>
@@ -249,12 +250,20 @@ body::after{
 <script>
 // ── CONFIG ────────────────────────────────────────────────────────────────────
 // Update these with your Supabase project values
-const SUPABASE_URL = window.SUPABASE_URL || 'https://your-project.supabase.co';
-const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || 'your-anon-key-here';
-const DASHBOARD_URL = '../axon_ai_real_time_global_intelligence/code.html';
+if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
+    showError("Supabase configuration failed to load.");
+    throw new Error("Missing Supabase configuration.");
+}
 
 const { createClient } = supabase;
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const sb = createClient(
+    window.SUPABASE_URL,
+    window.SUPABASE_ANON_KEY
+);
+
+const DASHBOARD_URL =
+"../axon_ai_real_time_global_intelligence/landing_page_3.html";
 
 // ── STATE ─────────────────────────────────────────────────────────────────────
 let selectedRole = 'admin';
@@ -326,7 +335,7 @@ async function signInMagicLink() {
   try {
     const { error } = await sb.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: 'http://localhost:8080/stitch_lumina_enterprise_ecosystem/axon_ai_real_time_global_intelligence/code.html' }
+      options: { emailRedirectTo: '`${window.location.origin}/axon_auth/callback.html`' }
     });
     if (error) throw error;
     showSuccess('✉ Magic link sent! Check your email inbox.');
@@ -348,7 +357,7 @@ async function signUp() {
       email, password,
       options: {
         data: { full_name: name, role: selectedRole },
-        emailRedirectTo: 'http://localhost:8080/stitch_lumina_enterprise_ecosystem/axon_ai_real_time_global_intelligence/code.html'
+        emailRedirectTo: '`${window.location.origin}/axon_auth/callback.html`'
       }
     });
     if (error) throw error;

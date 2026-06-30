@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>AXON AI Authentication</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="../axon_auth/axon-config.js"></script>
+
+<style>
+
+body{
+
+margin:0;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+height:100vh;
+
+background:#08152b;
+
+color:white;
+
+font-family:Arial;
+
+}
+
+.loader{
+
+width:45px;
+
+height:45px;
+
+border:4px solid rgba(255,255,255,.15);
+
+border-top:4px solid white;
+
+border-radius:50%;
+
+animation:spin .8s linear infinite;
+
+margin-bottom:20px;
+
+}
+
+@keyframes spin{
+
+to{
+
+transform:rotate(360deg);
+
+}
+
+}
+
+.container{
+
+display:flex;
+
+flex-direction:column;
+
+align-items:center;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="loader"></div>
+
+<h2>Signing you into AXON AI...</h2>
+
+</div>
+
+<script>
+
+const {
+
+SUPABASE_URL,
+
+SUPABASE_ANON_KEY,
+
+DASHBOARD_URL
+
+}=window.AXON_CONFIG;
+
+const {
+
+createClient
+
+}=supabase;
+
+const sb=createClient(
+
+SUPABASE_URL,
+
+SUPABASE_ANON_KEY
+
+);
+
+(async()=>{
+
+const{
+
+error
+
+}=await sb.auth.exchangeCodeForSession(
+
+window.location.href
+
+);
+
+if(error){
+
+alert(error.message);
+
+window.location.href="../axon_auth/login.html";
+
+return;
+
+}
+
+window.location.href=DASHBOARD_URL;
+
+})();
+
+</script>
+
+</body>
+
+</html>
